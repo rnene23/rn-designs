@@ -1,0 +1,115 @@
+---
+import Layout from "@/layouts/main.astro";
+import Backdrop from "@/components/Backdrop.astro";
+import Eyebrow from "@/components/Eyebrow.astro";
+import ProjectCard from "@/components/ProjectCard.astro";
+import CtaBand from "@/components/CtaBand.astro";
+import { categories } from "@/data/projects";
+import { cachePublic, getProjects } from "@/lib/content";
+
+const projects = await getProjects(Astro.locals.supabase);
+cachePublic(Astro.response.headers);
+// Which cards start a short last row, so it can sit centred (see <style> below).
+const n = projects.length;
+const rowMark = (i: number) => ({
+  "data-md": n % 2 === 1 && i === n - 1 ? "center" : undefined,
+  "data-lg": n % 3 === 1 && i === n - 1 ? "one" : n % 3 === 2 && i === n - 2 ? "two" : undefined,
+});
+const counts = Object.fromEntries(
+  categories.map((c) => [c, c === "All" ? projects.length : projects.filter((p) => p.category === c).length]),
+);
+---
+<Layout title="Work" description="Selected UX/UI, graphic design and branding projects by RN Designs.">
+  <section class="relative isolate overflow-hidden pt-40 pb-[72px]">
+    <Backdrop x="50%" y="0%" fade="bottom" />
+    <div class="relative z-10 mx-auto grid max-w-6xl justify-items-center gap-6 px-6 text-center">
+      <Eyebrow center>Portfolio</Eyebrow>
+      <h1 class="max-w-3xl text-[clamp(2.5rem,5.5vw,4.25rem)] leading-[1.05] font-bold">
+        Selected work that <span class="text-highlight">makes an impact.</span>
+      </h1>
+      <p class="max-w-xl text-lg text-muted-foreground">
+        UX/UI, graphic design and branding projects, each with the problem, the process and the result.
+      </p>
+    </div>
+  </section>
+
+  <section class="px-6 pb-[72px]">
+    <div class="mx-auto grid max-w-6xl gap-10">
+      <div class="flex flex-wrap justify-center gap-2" role="toolbar" aria-label="Filter projects">
+        {categories.map((c, i) => (
+          <button
+            type="button"
+            data-filter={c}
+            aria-pressed={i === 0 ? "true" : "false"}
+            class="inline-flex h-10 items-center gap-2 rounded-full border border-border px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-transparent aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+          >
+            {c}<span class="text-xs opacity-60">{counts[c]}</span>
+          </button>
+        ))}
+      </div>
+
+      {projects.length === 0 && (
+        <div class="rounded-3xl border border-dashed border-border px-6 py-20 text-center">
+          <p class="font-heading text-xl font-semibold">New work is on the way.</p>
+          <p class="mt-2 text-muted-foreground">Projects are being prepared. Check back soon, or get in touch to see recent work.</p>
+        </div>
+      )}
+      <div class="work-grid grid auto-rows-fr gap-6" id="work-grid">
+        {projects.map((p, i) => <div data-item data-category={p.category} {...rowMark(i)}><ProjectCard project={p} /></div>)}
+      </div>
+      <p id="work-empty" class="hidden rounded-3xl border border-dashed border-border p-12 text-center text-muted-foreground">
+        New projects in this category are coming soon.
+      </p>
+    </div>
+  </section>
+
+  <CtaBand />
+</Layout>
+
+<style>
+  /* Cards span 2 of 4 (tablet) or 2 of 6 (desktop) columns, so a short last row can be centred. */
+  @media (min-width: 48rem) {
+    .work-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .work-grid > [data-item] { grid-column: span 2; }
+    .work-grid > [data-md="center"] { grid-column: 2 / span 2; }
+  }
+  @media (min-width: 64rem) {
+    .work-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .work-grid > [data-item], .work-grid > [data-md="center"] { grid-column: span 2; }
+    .work-grid > [data-lg="one"] { grid-column: 3 / span 2; }
+    .work-grid > [data-lg="two"] { grid-column: 2 / span 2; }
+  }
+</style>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-filter]");
+  const items = document.querySelectorAll<HTMLElement>("[data-item]");
+  const empty = document.getElementById("work-empty");
+  buttons.forEach((b) =>
+    b.addEventListener("click", () => {
+      const f = b.dataset.filter;
+      buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      const apply = () => {
+        const visible: HTMLElement[] = [];
+        items.forEach((it) => {
+          const show = f === "All" || it.dataset.category === f;
+          it.hidden = !show;
+          delete it.dataset.md;
+          delete it.dataset.lg;
+          if (show) visible.push(it);
+        });
+        // Centre a short last row.
+        const n = visible.length;
+        if (n % 2 === 1) visible[n - 1].dataset.md = "center";
+        if (n % 3 === 1) visible[n - 1].dataset.lg = "one";
+        if (n % 3 === 2) visible[n - 2].dataset.lg = "two";
+        const shown = n;
+        empty?.classList.toggle("hidden", shown > 0);
+      };
+      // Dissolve the grid between filters.
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (document.startViewTransition && !reduce) document.startViewTransition(apply);
+      else apply();
+    }),
+  );
+</script>

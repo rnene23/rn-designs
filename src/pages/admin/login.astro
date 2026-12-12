@@ -1,0 +1,25 @@
+---
+import AdminLayout from "@/layouts/admin.astro";
+import Backdrop from "@/components/Backdrop.astro";
+import Logo from "@/components/Logo.astro";
+import LoginForm from "@/components/admin/LoginForm.tsx";
+
+const next = Astro.url.searchParams.get("next") ?? "/admin";
+const err = Astro.url.searchParams.get("error");
+// Signed in but not on the admins list → sign out so they can try another account.
+if (err === "not-admin") await Astro.locals.supabase?.auth.signOut();
+const initialError = err === "not-admin" ? "This account doesn't have admin access." : undefined;
+---
+<AdminLayout title="Sign in" bare>
+  <div class="relative isolate grid min-h-dvh place-items-center overflow-hidden px-4">
+    <Backdrop x="50%" y="40%" />
+    <div class="relative z-10 grid w-full max-w-sm gap-7 rounded-[2rem] border border-border bg-card/85 p-8 shadow-2xl backdrop-blur-xl">
+      <Logo />
+      <div class="grid gap-1.5">
+        <h1 class="text-2xl font-semibold">Admin sign in</h1>
+        <p class="text-sm text-muted-foreground">Manage your projects, images and messages.</p>
+      </div>
+      <LoginForm client:load next={next} initialError={initialError} />
+    </div>
+  </div>
+</AdminLayout>

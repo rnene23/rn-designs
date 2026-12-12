@@ -1,0 +1,73 @@
+---
+// Closing call to action: a clean card with a lime top edge, a live
+// availability dot and a soft spotlight that follows the cursor and reveals
+// a fine grid. Without a cursor (touch) the spotlight rests near the top.
+import { ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+---
+<section class="px-4 py-[72px]">
+  <div class="cta relative isolate mx-auto max-w-6xl overflow-hidden rounded-[2.5rem] border border-border bg-card px-6 py-20 text-center sm:px-12" data-reveal data-cta-spot>
+    <span class="cta__edge" aria-hidden="true"></span>
+    <div class="relative z-10 mx-auto grid max-w-2xl justify-items-center gap-6">
+      <span class="inline-flex items-center gap-2.5 rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground">
+        <span class="cta__dot" aria-hidden="true"></span>Available for new projects
+      </span>
+      <h2 class="text-4xl font-semibold sm:text-5xl">
+        Have a project <span class="text-highlight">in mind?</span>
+      </h2>
+      <p class="text-lg text-muted-foreground">
+        I'm open to freelance projects, collaborations and full-time roles. Tell me what you need and I'll reply by email.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <Button size="pill-lg" data-open="project">Start a Project <ArrowRight /></Button>
+        <Button size="pill-lg" variant="outline" data-open="resume">Request My Resume</Button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta__edge {
+    position: absolute; left: 50%; top: 0; translate: -50% 0; width: 40%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--primary), transparent);
+  }
+  /* Spotlight glow and the grid it reveals. */
+  .cta::before,
+  .cta::after {
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  }
+  .cta::before {
+    background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 30%), color-mix(in oklab, var(--primary) 9%, transparent), transparent 70%);
+  }
+  .cta::after {
+    background-image:
+      linear-gradient(to right, color-mix(in oklab, var(--primary) 13%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklab, var(--primary) 13%, transparent) 1px, transparent 1px);
+    background-size: 56px 56px;
+    background-position: center;
+    -webkit-mask-image: radial-gradient(320px circle at var(--mx, 50%) var(--my, 30%), #000, transparent 75%);
+    mask-image: radial-gradient(320px circle at var(--mx, 50%) var(--my, 30%), #000, transparent 75%);
+  }
+  /* Live status dot. */
+  .cta__dot { position: relative; width: 8px; height: 8px; border-radius: 9999px; background: var(--primary); }
+  .cta__dot::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--primary);
+    animation: cta-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  @keyframes cta-ping { 75%, 100% { transform: scale(2.6); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .cta__dot::after { animation: none; }
+  }
+</style>
+
+<script>
+  // Move the spotlight with the cursor (mouse and pen only).
+  document.querySelectorAll<HTMLElement>("[data-cta-spot]").forEach((el) => {
+    el.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      el.style.setProperty("--my", `${e.clientY - r.top}px`);
+    });
+  });
+</script>

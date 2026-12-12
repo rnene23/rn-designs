@@ -1,28 +1,101 @@
 ---
-import '../styles/global.css';
-// Component Imports
-import Button from '../components/Button.astro';
+import { ArrowRight, ArrowUpRight, Code2, LayoutTemplate, PenTool, Check } from "lucide-react";
+import Layout from "@/layouts/main.astro";
+import Backdrop from "@/components/Backdrop.astro";
+import Eyebrow from "@/components/Eyebrow.astro";
+import ProjectCard from "@/components/ProjectCard.astro";
+import HeroPortrait from "@/components/HeroPortrait.astro";
+import CtaBand from "@/components/CtaBand.astro";
+import { Button } from "@/components/ui/button";
+import { services } from "@/data/site";
+import { getProfile } from "@/lib/profile";
+import { cachePublic, getProjects } from "@/lib/content";
 
-// Full Astro Component Syntax:
-// https://docs.astro.build/basics/astro-components/
+const icons = { layout: LayoutTemplate, pen: PenTool, code: Code2 } as const;
+const projects = await getProjects(Astro.locals.supabase);
+const site = await getProfile(Astro.locals);
+// Projects arrive in the admin's drag order. Starred (featured) projects are
+// shown if there are any; otherwise the top of the list.
+const starred = projects.filter((p) => p.featured);
+const featuredProjects = (starred.length > 0 ? starred : projects).slice(0, 6);
+cachePublic(Astro.response.headers);
 ---
+<Layout>
+  <!-- Hero -->
+  <section class="relative isolate overflow-hidden pt-40 pb-[72px] sm:pt-44">
+    <Backdrop x="72%" y="48%" />
+    <div class="relative z-10 mx-auto grid max-w-6xl items-center gap-14 px-6 lg:grid-cols-[1.05fr_1fr]">
+      <div class="grid justify-items-start gap-7">
+        <Eyebrow>UX/UI · Product · Front-end</Eyebrow>
+        <h1 class="text-[clamp(2.75rem,6.4vw,5rem)] leading-[1.02] font-bold">
+          Designing <span class="text-highlight">digital experiences</span> that work.
+        </h1>
+        <p class="max-w-lg text-lg text-muted-foreground">
+          I'm {site.owner}, a UX/UI designer and front-end developer. I design user-centered interfaces
+          and build them as fast, clean websites.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <Button size="pill-lg" data-open="project">Start a Project <ArrowRight /></Button>
+          <Button size="pill-lg" variant="outline" data-open="resume">Request My Resume</Button>
+        </div>
+        {site.available && (
+          <p class="flex items-center gap-2.5 text-sm text-muted-foreground">
+            <span class="relative flex size-2.5">
+              <span class="absolute inline-flex size-full animate-ping rounded-full bg-brand-400 opacity-60 motion-reduce:hidden"></span>
+              <span class="relative inline-flex size-2.5 rounded-full bg-brand-400"></span>
+            </span>
+            {site.availability}
+          </p>
+        )}
+      </div>
+      <HeroPortrait />
+    </div>
+  </section>
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro + TailwindCSS</title>
-	</head>
+  <!-- Selected projects -->
+  {featuredProjects.length > 0 && <section class="px-6 py-[72px]" id="work">
+    <div class="mx-auto grid max-w-6xl gap-12">
+      <div class="flex flex-wrap items-end justify-between gap-6" data-reveal>
+        <div class="grid gap-4">
+          <Eyebrow>Featured work</Eyebrow>
+          <h2 class="text-4xl font-semibold sm:text-5xl">Design <span class="text-highlight">projects</span></h2>
+        </div>
+        <a href="/work" class="group inline-flex items-center gap-2 text-sm font-medium hover:text-highlight">
+          View all work <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </a>
+      </div>
+      <div class="grid auto-rows-fr gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {featuredProjects.map((p) => <div data-reveal><ProjectCard project={p} /></div>)}
+      </div>
+    </div>
+  </section>}
 
-	<body>
-		<div class="grid place-items-center h-screen content-center">
-			<Button>Tailwind Button in Astro!</Button>
-			<a href="/markdown-page" class="p-4 underline">
-				Markdown is also supported...
-			</a>
-		</div>
-	</body>
-</html>
+  <!-- Services -->
+  <section class="relative isolate overflow-hidden px-6 py-[72px]">
+    <Backdrop variant="soft" x="15%" y="40%" />
+    <div class="relative z-10 mx-auto grid max-w-6xl gap-12">
+      <div class="grid max-w-2xl gap-4" data-reveal>
+        <Eyebrow>What I do</Eyebrow>
+        <h2 class="text-4xl font-semibold sm:text-5xl">From idea to <span class="text-highlight">live website</span>.</h2>
+        <p class="text-lg text-muted-foreground">Design and development from one person, so the site you approve is the site that goes live.</p>
+      </div>
+      <div class="grid gap-6 md:grid-cols-3">
+        {services.map((s) => {
+          const Icon = icons[s.icon as keyof typeof icons];
+          return (
+            <article class="grid content-start gap-5 rounded-[2rem] border border-border bg-card p-7" data-reveal>
+              <span class="grid size-12 place-items-center rounded-2xl bg-primary/15 text-highlight"><Icon className="size-5" /></span>
+              <h3 class="text-xl font-semibold">{s.title}</h3>
+              <p class="text-sm leading-relaxed text-muted-foreground">{s.body}</p>
+              <ul class="grid gap-2 text-sm">
+                {s.points.map((pt) => <li class="flex items-center gap-2"><Check className="size-4 text-highlight" />{pt}</li>)}
+              </ul>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Layout>

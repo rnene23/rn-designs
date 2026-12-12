@@ -1,0 +1,17 @@
+---
+import AdminLayout from "@/layouts/admin.astro";
+import ProjectEditor from "@/components/admin/ProjectEditor.tsx";
+import type { ProjectRow } from "@/lib/content";
+
+const { id } = Astro.params;
+const sb = Astro.locals.supabase!;
+const isUuid = /^[0-9a-f-]{36}$/i.test(id ?? "");
+const { data } = isUuid
+  ? await sb.from("projects").select("*, project_images(id, path, alt, position)").eq("id", id!).maybeSingle()
+  : { data: null };
+if (!data) return Astro.redirect("/admin/projects");
+const { project_images, ...project } = data as ProjectRow & { project_images: { id: string; path: string; alt: string; position: number }[] };
+---
+<AdminLayout title={project.title}>
+  <ProjectEditor client:load project={project as ProjectRow} images={project_images ?? []} />
+</AdminLayout>

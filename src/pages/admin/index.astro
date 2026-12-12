@@ -1,0 +1,103 @@
+---
+import { ArrowRight, Briefcase, FileText, FolderKanban, ImageIcon, Inbox, Sparkles } from "lucide-react";
+import AdminLayout from "@/layouts/admin.astro";
+import { timeAgo } from "@/lib/format";
+
+const sb = Astro.locals.supabase!;
+const count = async (table: string, filter?: [string, string]) => {
+  let q = sb.from(table).select("id", { count: "exact", head: true });
+  if (filter) q = q.eq(filter[0], filter[1]);
+  const { count } = await q;
+  return count ?? 0;
+};
+const [published, drafts, newMsgs, images, recentMsgs, recentProjects] = await Promise.all([
+  count("projects", ["status", "published"]),
+  count("projects", ["status", "draft"]),
+  count("messages", ["status", "new"]),
+  count("project_images"),
+  sb.from("messages").select("id, kind, name, email, project_type, status, created_at").neq("status", "archived").order("created_at", { ascending: false }).limit(5),
+  sb.from("projects").select("id, title, status, featured, updated_at").order("updated_at", { ascending: false }).limit(5),
+]);
+
+const hour = new Date().getHours();
+const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+const stats = [
+  { label: "Published projects", value: published, icon: FolderKanban, href: "/admin/projects" },
+  { label: "Drafts", value: drafts, icon: FileText, href: "/admin/projects" },
+  { label: "New messages", value: newMsgs, icon: Inbox, href: "/admin/inbox", accent: newMsgs > 0 },
+  { label: "Images uploaded", value: images, icon: ImageIcon, href: "/admin/projects" },
+];
+---
+<AdminLayout title="Overview">
+  <div class="grid gap-8">
+    <div class="grid gap-1">
+      <p class="text-sm text-muted-foreground">{new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</p>
+      <h1 class="text-3xl font-semibold">{greeting}, Randy</h1>
+      <p class="text-muted-foreground">
+        {newMsgs > 0 ? <>You have <span class="font-semibold text-highlight">{newMsgs} new message{newMsgs > 1 ? "s" : ""}</span> waiting.</> : "You're all caught up."}
+      </p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {stats.map((s) => (
+        <a href={s.href} class:list={["grid gap-4 rounded-3xl border p-5 transition-colors", s.accent ? "border-transparent bg-primary text-primary-foreground" : "border-border bg-card hover:border-brand-400/40"]}>
+          <s.icon className="size-5 opacity-70" />
+          <div class="grid gap-0.5">
+            <span class="font-heading text-4xl font-semibold">{s.value}</span>
+            <span class:list={["text-sm", s.accent ? "opacity-80" : "text-muted-foreground"]}>{s.label}</span>
+          </div>
+        </a>
+      ))}
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
+      <section class="grid content-start gap-4 rounded-3xl border border-border bg-card p-6">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold">Recent messages</h2>
+          <a href="/admin/inbox" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">Open inbox <ArrowRight className="size-3.5" /></a>
+        </div>
+        {(recentMsgs.data ?? []).length === 0 ? (
+          <p class="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">No messages yet. They'll appear here when someone uses “Start a Project” or “Request My Resume”.</p>
+        ) : (
+          <ul class="grid">
+            {recentMsgs.data!.map((m) => (
+              <li class="flex items-center gap-3 border-b border-border py-3 last:border-0">
+                <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-highlight">
+                  {m.kind === "project" ? <Sparkles className="size-4" /> : <Briefcase className="size-4" />}
+                </span>
+                <div class="grid min-w-0 flex-1">
+                  <span class="truncate text-sm font-medium">{m.name} <span class="text-muted-foreground">· {m.kind === "project" ? (m.project_type || "Project") : "Resume request"}</span></span>
+                  <span class="truncate text-xs text-muted-foreground">{m.email}</span>
+                </div>
+                {m.status === "new" && <span class="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">New</span>}
+                <span class="shrink-0 text-xs text-muted-foreground">{timeAgo(m.created_at)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section class="grid content-start gap-4 rounded-3xl border border-border bg-card p-6">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold">Recently edited</h2>
+          <a href="/admin/projects" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">All projects <ArrowRight className="size-3.5" /></a>
+        </div>
+        {(recentProjects.data ?? []).length === 0 ? (
+          <a href="/admin/projects/new" class="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground hover:text-foreground">No projects yet. Create your first one.</a>
+        ) : (
+          <ul class="grid">
+            {recentProjects.data!.map((p) => (
+              <li>
+                <a href={`/admin/projects/${p.id}`} class="flex items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-muted">
+                  <span class:list={["size-2 rounded-full", p.status === "published" ? "bg-brand-400" : "bg-muted-foreground/50"]}></span>
+                  <span class="flex-1 truncate text-sm font-medium">{p.title}</span>
+                  <span class="text-xs text-muted-foreground">{timeAgo(p.updated_at)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  </div>
+</AdminLayout>

@@ -1,0 +1,16 @@
+---
+import { ArrowLeft } from "lucide-react";
+import Layout from "@/layouts/main.astro";
+import Backdrop from "@/components/Backdrop.astro";
+---
+<Layout title="Page not found">
+  <section class="relative isolate grid min-h-[80dvh] place-items-center overflow-hidden px-6 pt-28 pb-16 text-center">
+    <Backdrop x="50%" y="50%" />
+    <div class="relative z-10 grid justify-items-center gap-6">
+      <p class="font-heading text-8xl font-bold text-highlight">404</p>
+      <h1 class="text-3xl font-semibold sm:text-4xl">This page took a different direction.</h1>
+      <p class="max-w-md text-muted-foreground">The page you're looking for doesn't exist or has moved.</p>
+      <a href="/" class="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 text-[15px] font-semibold text-primary-foreground hover:bg-primary/80"><ArrowLeft className="size-4" /> Back to home</a>
+    </div>
+  </section>
+</Layout>

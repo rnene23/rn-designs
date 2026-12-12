@@ -1,13 +1,26 @@
-# Astro with Tailwind
+# RN Designs
+
+Portfolio site and admin portal for RN Designs (Randy Nene, UX/UI designer and front-end developer).
+
+- **Public site:** Home, Work, case studies, About and Contact.
+- **Admin portal** at `/admin`: manage projects and images, and read messages from the contact forms.
+
+Built with Astro, Tailwind CSS, shadcn/ui and Supabase.
+
+## Run locally
 
 ```sh
-npm create astro@latest -- --template with-tailwindcss
+npm install
+npm run dev
 ```
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/withastro/astro/tree/latest/examples/with-tailwindcss)
-[![Open with CodeSandbox](https://assets.codesandbox.io/github/button-edit-lime.svg)](https://codesandbox.io/p/sandbox/github/withastro/astro/tree/latest/examples/with-tailwindcss)
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/withastro/astro?devcontainer_path=.devcontainer/with-tailwindcss/devcontainer.json)
+Then open http://localhost:4321.
 
-Astro comes with [Tailwind](https://tailwindcss.com) support out of the box. This example showcases how to style your Astro project with Tailwind.
+## Setup
 
-For complete setup instructions, please see our [Tailwind Styling Guide](https://docs.astro.build/en/guides/styling/#tailwind).
+Connecting Supabase (database, login and image storage) is explained in [SETUP.md](SETUP.md).
+
+## Editing site details
+
+Your name, email, location, social links and past roles live in `src/data/site.ts`.
+Leave a field empty to hide it on the site.

@@ -1,0 +1,199 @@
+---
+import { GripVertical, ImageIcon, Plus, Star } from "lucide-react";
+import AdminLayout from "@/layouts/admin.astro";
+import { publicImageUrl } from "@/lib/supabase";
+import { timeAgo } from "@/lib/format";
+
+const sb = Astro.locals.supabase!;
+const status = Astro.url.searchParams.get("status");
+// Always load every project: the full order is needed to save a drag made on a filtered tab.
+const { data, error } = await sb
+  .from("projects")
+  .select("id, slug, title, category, type, status, featured, cover_path, updated_at, sort_order, project_images(path, position)")
+  .order("sort_order", { ascending: true })
+  .order("created_at", { ascending: false });
+const allIds = (data ?? []).map((p) => p.id);
+const visible = status === "published" || status === "draft" ? (data ?? []).filter((p) => p.status === status) : (data ?? []);
+const rows = visible.map((p) => {
+  const first = [...(p.project_images ?? [])].sort((a, b) => a.position - b.position)[0];
+  return { ...p, thumb: publicImageUrl(p.cover_path ?? first?.path), imageCount: p.project_images?.length ?? 0 };
+});
+const tabs = [
+  { label: "All", value: null },
+  { label: "Published", value: "published" },
+  { label: "Drafts", value: "draft" },
+];
+---
+<AdminLayout title="Projects">
+  <div class="grid gap-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="grid gap-1">
+        <h1 class="text-3xl font-semibold">Projects</h1>
+        <p class="text-muted-foreground">Add, edit and publish the work shown on your site.</p>
+      </div>
+      <a href="/admin/projects/new" class="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/85">
+        <Plus className="size-4" /> New project
+      </a>
+    </div>
+
+    <div class="flex gap-1 rounded-full border border-border bg-card p-1 w-fit">
+      {tabs.map((t) => (
+        <a href={t.value ? `?status=${t.value}` : "/admin/projects"} aria-current={status === t.value ? "page" : undefined}
+          class="rounded-full px-4 py-1.5 text-sm text-muted-foreground hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground">{t.label}</a>
+      ))}
+    </div>
+
+    {error && <p class="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">Couldn't load projects: {error.message}</p>}
+
+    {rows.length === 0 ? (
+      <a href="/admin/projects/new" class="grid place-items-center gap-3 rounded-3xl border border-dashed border-border p-16 text-center text-muted-foreground hover:text-foreground">
+        <ImageIcon className="size-8" />
+        <span>No projects here yet. Create your first one.</span>
+      </a>
+    ) : (
+      <>
+      {rows.length > 1 && <p class="-mt-2 text-sm text-muted-foreground">Drag the <GripVertical className="inline size-4 align-text-bottom" /> handle to set the order projects appear on your site. <span id="order-status" role="status" class="text-highlight transition-opacity duration-300"></span></p>}
+      <div class="overflow-hidden rounded-3xl border border-border bg-card">
+        <table class="w-full text-sm">
+          <thead class="border-b border-border text-left text-xs tracking-wide text-muted-foreground uppercase">
+            <tr>
+              <th class="w-11 py-3 pr-0 pl-4"><span class="sr-only">Order</span></th>
+              <th class="px-5 py-3 font-medium">Project</th>
+              <th class="hidden px-5 py-3 font-medium md:table-cell">Category</th>
+              <th class="px-5 py-3 font-medium">Status</th>
+              <th class="hidden px-5 py-3 font-medium sm:table-cell">Images</th>
+              <th class="hidden px-5 py-3 font-medium lg:table-cell">Updated</th>
+            </tr>
+          </thead>
+          <tbody id="project-rows" data-all-ids={JSON.stringify(allIds)}>
+            {rows.map((p) => (
+              <tr data-id={p.id} class="border-b border-border transition-[background-color,opacity] duration-300 last:border-0 hover:bg-muted/40">
+                <td class="w-11 py-3 pr-0 pl-4">
+                  <button type="button" data-handle aria-label={`Drag to reorder ${p.title}`} title="Drag to reorder (or use arrow keys)"
+                    class="grid h-9 w-7 cursor-grab place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground active:cursor-grabbing">
+                    <GripVertical className="size-4" />
+                  </button>
+                </td>
+                <td class="px-5 py-3">
+                  <a href={`/admin/projects/${p.id}`} class="flex items-center gap-4">
+                    <span class="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-muted">
+                      {p.thumb ? <img src={p.thumb} alt="" class="size-full object-cover" loading="lazy" /> : <ImageIcon className="size-5 text-muted-foreground" />}
+                    </span>
+                    <span class="grid min-w-0">
+                      <span class="flex items-center gap-2 font-medium">{p.title}{p.featured && <Star className="size-3.5 fill-brand-400 text-brand-400" />}</span>
+                      <span class="truncate text-xs text-muted-foreground">/work/{p.slug}</span>
+                    </span>
+                  </a>
+                </td>
+                <td class="hidden px-5 py-3 text-muted-foreground md:table-cell">{p.category}</td>
+                <td class="px-5 py-3">
+                  {p.status === "published"
+                    ? <span class="inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-2.5 py-1 text-xs font-medium text-highlight"><span class="size-1.5 rounded-full bg-brand-400"></span>Published</span>
+                    : <span class="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground"><span class="size-1.5 rounded-full bg-muted-foreground"></span>Draft</span>}
+                </td>
+                <td class="hidden px-5 py-3 text-muted-foreground sm:table-cell">{p.imageCount}</td>
+                <td class="hidden px-5 py-3 text-muted-foreground lg:table-cell">{timeAgo(p.updated_at)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      </>
+    )}
+  </div>
+</AdminLayout>
+
+<style>
+  #project-rows tr.is-dragging { opacity: 0.35; }
+  #project-rows tr.drop-before td { box-shadow: inset 0 2px 0 var(--primary); }
+  #project-rows tr.drop-after td { box-shadow: inset 0 -2px 0 var(--primary); }
+  #project-rows tr.just-moved { animation: row-moved 1s ease-out; }
+  @keyframes row-moved { from { background: color-mix(in oklab, var(--primary) 15%, transparent); } }
+</style>
+
+<script>
+  import { supabaseBrowser } from "@/lib/supabase";
+
+  const body = document.getElementById("project-rows");
+  const statusEl = document.getElementById("order-status");
+  let dragRow: HTMLTableRowElement | null = null;
+  let statusTimer: number | undefined;
+
+  function say(text: string, error = false) {
+    if (!statusEl) return;
+    statusEl.textContent = text;
+    statusEl.classList.toggle("text-destructive", error);
+    statusEl.classList.toggle("text-highlight", !error);
+    statusEl.style.opacity = "1";
+    clearTimeout(statusTimer);
+    if (!error) statusTimer = window.setTimeout(() => (statusEl.style.opacity = "0"), 2500);
+  }
+
+  function clearMarks() {
+    body?.querySelectorAll("tr").forEach((r) => r.classList.remove("drop-before", "drop-after"));
+  }
+
+  async function save() {
+    if (!body) return;
+    const sb = supabaseBrowser();
+    if (!sb) return say("Supabase isn't connected.", true);
+    // Slot the visible rows' new order into the positions they hold in the full list.
+    const all: string[] = JSON.parse(body.dataset.allIds ?? "[]");
+    const visible = [...body.querySelectorAll<HTMLTableRowElement>("tr[data-id]")].map((r) => r.dataset.id!);
+    const set = new Set(visible);
+    let i = 0;
+    const next = all.map((id) => (set.has(id) ? visible[i++] : id));
+    body.dataset.allIds = JSON.stringify(next);
+    say("Saving…");
+    const results = await Promise.all(next.map((id, idx) => sb.from("projects").update({ sort_order: idx }).eq("id", id)));
+    const failed = results.find((r) => r.error);
+    if (failed?.error) say(`Couldn't save the order: ${failed.error.message}`, true);
+    else say("Order saved");
+  }
+
+  async function move(row: HTMLTableRowElement, apply: () => void) {
+    const run = () => { apply(); row.classList.remove("just-moved"); void row.offsetWidth; row.classList.add("just-moved"); };
+    if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // The transition applies the DOM change asynchronously: wait for it before reading the new order.
+      await document.startViewTransition(run).updateCallbackDone;
+    } else run();
+    await save();
+  }
+
+  body?.querySelectorAll<HTMLTableRowElement>("tr[data-id]").forEach((row) => {
+    const handle = row.querySelector<HTMLButtonElement>("[data-handle]")!;
+    // Only the handle starts a drag, so clicks on the row still open the project.
+    handle.addEventListener("pointerdown", () => (row.draggable = true));
+    row.addEventListener("dragstart", (e) => {
+      dragRow = row; row.classList.add("is-dragging");
+      e.dataTransfer!.effectAllowed = "move";
+      e.dataTransfer!.setData("text/plain", row.dataset.id!);
+    });
+    row.addEventListener("dragend", () => { row.draggable = false; row.classList.remove("is-dragging"); dragRow = null; clearMarks(); });
+    row.addEventListener("dragover", (e) => {
+      if (!dragRow || dragRow === row) return;
+      e.preventDefault();
+      const r = row.getBoundingClientRect();
+      clearMarks();
+      row.classList.add(e.clientY < r.top + r.height / 2 ? "drop-before" : "drop-after");
+    });
+    row.addEventListener("drop", (e) => {
+      if (!dragRow || dragRow === row) return;
+      e.preventDefault();
+      const r = row.getBoundingClientRect();
+      const before = e.clientY < r.top + r.height / 2;
+      const moving = dragRow;
+      clearMarks();
+      move(moving, () => row[before ? "before" : "after"](moving));
+    });
+    // Keyboard: arrow keys move the focused row up or down.
+    handle.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+      e.preventDefault();
+      const sib = e.key === "ArrowUp" ? row.previousElementSibling : row.nextElementSibling;
+      if (!sib) return;
+      move(row, () => (e.key === "ArrowUp" ? sib.before(row) : sib.after(row)));
+      handle.focus();
+    });
+  });
+</script>

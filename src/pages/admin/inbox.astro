@@ -1,0 +1,21 @@
+---
+import AdminLayout from "@/layouts/admin.astro";
+import Inbox, { type Message } from "@/components/admin/Inbox.tsx";
+
+const sb = Astro.locals.supabase!;
+const { data, error } = await sb
+  .from("messages")
+  .select("id, kind, name, email, company, project_type, message, status, created_at")
+  .order("created_at", { ascending: false })
+  .limit(500);
+---
+<AdminLayout title="Inbox">
+  <div class="grid gap-6">
+    <div class="grid gap-1">
+      <h1 class="text-3xl font-semibold">Inbox</h1>
+      <p class="text-muted-foreground">Project enquiries and resume requests from your site.</p>
+    </div>
+    {error && <p class="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">Couldn't load messages: {error.message}</p>}
+    <Inbox client:load initial={(data ?? []) as Message[]} />
+  </div>
+</AdminLayout>

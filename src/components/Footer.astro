@@ -1,0 +1,32 @@
+---
+import Logo from "./Logo.astro";
+import { nav, site as brand } from "@/data/site";
+import { getProfile } from "@/lib/profile";
+const site = await getProfile(Astro.locals);
+const year = new Date().getFullYear();
+---
+<footer class="border-t border-border">
+  <div class:list={["mx-auto grid max-w-6xl gap-10 px-6 py-14", site.socials.length ? "md:grid-cols-[1.4fr_1fr_1fr]" : "md:grid-cols-[2fr_1fr]"]}>
+    <div class="grid content-start gap-4">
+      <Logo />
+      <p class="max-w-xs text-sm text-muted-foreground">
+        UX/UI design and front-end development for products, brands and websites.
+      </p>
+      {site.email && <a href={`mailto:${site.email}`} class="text-sm font-medium hover:text-highlight">{site.email}</a>}
+    </div>
+    <div class="grid content-start gap-3">
+      <p class="text-xs font-semibold tracking-[0.18em] text-muted-foreground uppercase">Pages</p>
+      {nav.map((l) => <a href={l.href} class="text-sm hover:text-highlight">{l.label}</a>)}
+    </div>
+    {site.socials.length > 0 && (
+      <div class="grid content-start gap-3">
+        <p class="text-xs font-semibold tracking-[0.18em] text-muted-foreground uppercase">Elsewhere</p>
+        {site.socials.map((s) => <a href={s.href} target={s.href.startsWith("http") ? "_blank" : undefined} rel="noopener" class="text-sm hover:text-highlight">{s.label}</a>)}
+      </div>
+    )}
+  </div>
+  <div class="mx-auto flex max-w-6xl flex-col gap-2 border-t border-border px-6 py-6 text-xs text-muted-foreground sm:flex-row sm:justify-between">
+    <p>© {year} {brand.name}. All rights reserved.</p>
+    <p>Designed & built by {site.owner}.</p>
+  </div>
+</footer>

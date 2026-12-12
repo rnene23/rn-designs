@@ -1,0 +1,7 @@
+---
+import AdminLayout from "@/layouts/admin.astro";
+import ProjectEditor from "@/components/admin/ProjectEditor.tsx";
+---
+<AdminLayout title="New project">
+  <ProjectEditor client:load project={null} images={[]} />
+</AdminLayout>

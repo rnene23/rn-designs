@@ -1,0 +1,110 @@
+{
+  "mobile-application": {
+    "type": "Mobile App Design",
+    "tagline": "Mobile screens for identity checks, travel advisories and event bookings, designed to feel calm and quick.",
+    "summary": "A set of mobile app designs covering face verification, onboarding progress, travel advisories and event listings, built on one consistent visual language.",
+    "overview": "This project brings together mobile screens from several app flows: a guided face-verification step, a progress tracker for onboarding, a travel advisory checklist and a browsable events feed. Each flow has a different job, so the aim was to give them a shared structure, type scale and set of components so they feel like one product.",
+    "problem": "Verification and checklist flows can feel cold and confusing. People need to know what to do next, why it matters and how far along they are, on a small screen and often in a hurry.",
+    "solution": "Each flow focuses on a single clear action per screen. Bold progress indicators, plain-language instructions and a strong primary button keep people moving, while the vibrant gradient brand and card-based layouts keep the experience friendly rather than clinical.",
+    "process": [
+      { "title": "Map the flows", "body": "Broke each journey into steps, listing what the user needs to see and decide on every screen." },
+      { "title": "Wireframe", "body": "Sketched low-fidelity layouts to settle hierarchy and the position of key actions before adding style." },
+      { "title": "Build the UI kit", "body": "Created shared buttons, cards, progress rings and list items so every flow uses the same building blocks." },
+      { "title": "High-fidelity screens", "body": "Applied colour, type and imagery, then reviewed the screens as a set for consistency." }
+    ]
+  },
+  "web-based-system": {
+    "type": "Web App · Dashboard",
+    "tagline": "An admin dashboard that turns busy records, schedules and reports into one clear workspace.",
+    "summary": "A web-based management system with a data-rich dashboard, profile records, calendars and charts, designed for teams who work in it all day.",
+    "overview": "This web-based system gives administrators one place to review people, activity and reports. The dashboard combines summary cards, charts, a calendar and detailed tables, with profile pages for drilling into individual records.",
+    "problem": "Operational data was spread across many views, so finding a record or spotting a trend took too many clicks. Dense tables made it hard to tell what needed attention.",
+    "solution": "A clear dashboard layout leads with key numbers and charts, then lets people dig into filtered tables and profile pages. Consistent spacing, status colours and a fixed sidebar make long working sessions easier on the eyes.",
+    "process": [
+      { "title": "Understand the tasks", "body": "Listed the everyday jobs admins do and the information each one needs." },
+      { "title": "Structure the dashboard", "body": "Grouped data into summary cards, charts and tables, ordered by how often each is used." },
+      { "title": "Design the components", "body": "Built reusable tables, filters, status tags and chart styles for every screen." },
+      { "title": "Responsive layouts", "body": "Checked each screen at desktop and laptop sizes so the data stays readable." }
+    ]
+  },
+  "website-design": {
+    "type": "Website Design",
+    "tagline": "Marketing websites that explain complex products simply and guide visitors to act.",
+    "summary": "Landing pages and website sections for technology and ticketing products, with clear headlines, resource hubs and app download calls to action.",
+    "overview": "A collection of website designs including a compliance product homepage, a resources hub and a ticketing landing page. Each page leads with a clear promise, explains the product in short sections and ends with a strong call to action.",
+    "problem": "Technical products are hard to explain in a few seconds. Visitors leave if they can't quickly see what the product does and why it matters to them.",
+    "solution": "Short, benefit-led headlines, scannable feature sections and supporting visuals of the product in use. Dark and light sections create rhythm down the page, and calls to action repeat at natural decision points.",
+    "process": [
+      { "title": "Define the message", "body": "Agreed the main promise and the key benefits each page needs to get across." },
+      { "title": "Page structure", "body": "Planned section order from headline to proof to call to action." },
+      { "title": "Visual design", "body": "Designed each section in Figma with responsive layouts for desktop and mobile." }
+    ]
+  },
+  "scanner-app": {
+    "type": "Scanner App · Kiosk UI",
+    "tagline": "QR and face scanning screens that give instant, unmistakable feedback.",
+    "summary": "Interface design for handheld scanners and self-service kiosks, covering QR code scanning, face capture and clear success and error states.",
+    "overview": "This project covers the screens used on handheld scanning devices and self-service kiosks. Users scan a QR code or their face, and staff or visitors need to understand the result at a glance, even from a distance.",
+    "problem": "Scanning happens fast and in busy places. Small text or ambiguous states slow queues down and leave people unsure whether the scan worked.",
+    "solution": "Large, centred scan targets, simple one-line instructions and full-screen colour feedback: green with a tick for success, clear prompts when something needs attention. The layouts were sized for the devices' screens and touch targets.",
+    "process": [
+      { "title": "Study the setting", "body": "Considered where scanning happens, the devices used and how far away people stand." },
+      { "title": "Design the states", "body": "Mapped every state: ready, scanning, success, error and retry." },
+      { "title": "Device mockups", "body": "Placed the screens on handheld and kiosk hardware to check sizing and readability." }
+    ]
+  },
+  "information-architecture": {
+    "type": "Information Architecture",
+    "tagline": "Mapping how users move through a product before a single screen is designed.",
+    "summary": "User flow and sitemap diagrams that organise a product's features and decision points into a clear, buildable structure.",
+    "overview": "Before designing screens, this work maps the full journey through the product: entry points, decisions, screens and outcomes. The diagrams act as a shared reference for designers, developers and stakeholders.",
+    "problem": "Without an agreed structure, features get added in the wrong places, flows contradict each other and teams waste time redesigning screens.",
+    "solution": "Colour-coded flow diagrams show start points, decisions and screens in one view. Grouping related features and naming them consistently made gaps and duplicates easy to spot early.",
+    "process": [
+      { "title": "Inventory", "body": "Listed every feature, screen and piece of content the product needs." },
+      { "title": "Group and label", "body": "Organised items into logical sections with clear, consistent names." },
+      { "title": "Map the flows", "body": "Drew the user journeys step by step, including decisions and edge cases." },
+      { "title": "Review", "body": "Walked through the diagrams with the team to agree the structure before wireframing." }
+    ]
+  },
+  "design-system": {
+    "type": "Design System",
+    "tagline": "One shared library of colours, type and components for faster, consistent design.",
+    "summary": "A UI design system with colour scales, typography, icons, form controls, charts and mobile components, ready to reuse across products.",
+    "overview": "This design system collects the foundations and components used across the product: neutral and brand colour scales, a type scale, icon set, buttons, inputs, checkboxes, calendars, charts and avatars, with mobile examples showing them in use.",
+    "problem": "Without a shared library, every new screen reinvents buttons and colours, and small inconsistencies pile up across the product.",
+    "solution": "Clear colour scales with defined uses, a documented type scale and a library of ready-made components. Designers build new screens faster, and developers get consistent specs to work from.",
+    "process": [
+      { "title": "Audit", "body": "Collected existing colours, type styles and components to find inconsistencies." },
+      { "title": "Foundations", "body": "Defined colour scales, typography and spacing as the base of the system." },
+      { "title": "Components", "body": "Built buttons, inputs, controls, charts and cards with their states and variants." },
+      { "title": "Document", "body": "Organised everything in Figma so the team can find and reuse it easily." }
+    ]
+  },
+  "graphics-design": {
+    "type": "Graphic Design",
+    "tagline": "Brochures, flyers and marketing graphics that stay on-brand across every format.",
+    "summary": "Print and digital marketing materials including welcome guides, product brochures, promotional flyers and social graphics.",
+    "overview": "A selection of graphic design work for print and digital: a welcome guide, product brochures explaining app features, food promotion flyers and branded marketing visuals. Each piece follows its brand's colours and type while being designed for its format.",
+    "problem": "Marketing materials often need to explain a product or offer quickly, to people who only glance at them, while still looking like they belong to the brand.",
+    "solution": "Strong headlines, clear visual hierarchy and product imagery carry the message at a glance. Brand colours and consistent layouts tie every piece together.",
+    "process": [
+      { "title": "Brief", "body": "Clarified the audience, the key message and where each piece will be seen." },
+      { "title": "Layout", "body": "Arranged headlines, imagery and supporting copy for quick reading." },
+      { "title": "Final artwork", "body": "Prepared print-ready and digital versions at the right sizes." }
+    ]
+  },
+  "brand-logo": {
+    "type": "Logo & Brand Identity",
+    "tagline": "Simple, memorable logos built on clear geometry.",
+    "summary": "Logo design for several brands, including RN Designs, from concept and construction grid to colour variations.",
+    "overview": "A collection of logo designs for different brands, including my own RN Designs mark. Each logo is built on a construction grid so it stays balanced and works at any size, from an app icon to a large banner.",
+    "problem": "A logo has to be recognisable at a glance, work in one colour or full colour, and stay clear when it is very small.",
+    "solution": "Simple, geometric marks paired with clean wordmarks, tested on light and dark backgrounds and in each brand's colours.",
+    "process": [
+      { "title": "Research", "body": "Looked at each brand's audience, values and competitors." },
+      { "title": "Sketch and construct", "body": "Explored ideas, then refined the chosen mark on a grid." },
+      { "title": "Variations", "body": "Prepared colour, mono and icon-only versions for every use." }
+    ]
+  }
+}

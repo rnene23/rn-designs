@@ -1,0 +1,26 @@
+---
+// Project cover. Shows the uploaded cover image; until one exists, a plain
+// branded cover with the project's title and category.
+import type { Project } from "@/data/projects";
+import Logo from "./Logo.astro";
+interface Props { project: Project; class?: string; size?: "card" | "hero" }
+const { project, class: className = "", size = "card" } = Astro.props;
+const hero = size === "hero";
+---
+<div class:list={["relative isolate overflow-hidden bg-[#0d0f0c] ring-1 ring-white/5", !/(^|\s)rounded-/.test(className ?? "") && "rounded-3xl", className]}>
+  {project.cover ? (
+    <img src={project.cover} alt={`${project.title} cover`} class="absolute inset-0 size-full object-cover" loading={hero ? "eager" : "lazy"} />
+  ) : (
+    <div class="dark absolute inset-0">
+      <div class="absolute -right-1/4 -bottom-1/3 size-[90%] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-brand-400)_28%,transparent),transparent)]"></div>
+      <div class="absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.04)_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"></div>
+      <div class:list={["absolute inset-0 grid content-between", hero ? "p-10" : "p-7"]}>
+        <Logo wordmark={false} markClass={hero ? "size-10" : "size-7"} />
+        <div class="grid gap-2">
+          <span class="text-xs font-medium tracking-[0.18em] text-white/50 uppercase">{project.category}</span>
+          <span class:list={["font-heading font-bold text-white", hero ? "text-5xl" : "text-3xl"]}>{project.title}</span>
+        </div>
+      </div>
+    </div>
+  )}
+</div>

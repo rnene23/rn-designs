@@ -1,0 +1,100 @@
+---
+import "../styles/global.css";
+import { CircleUser, ExternalLink, FolderKanban, Inbox, LayoutDashboard, LogOut, Plus } from "lucide-react";
+import Logo from "@/components/Logo.astro";
+import { Toaster } from "@/components/ui/sonner";
+
+interface Props { title: string; bare?: boolean }
+const { title, bare = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, "");
+const user = Astro.locals.user;
+
+let newCount = 0;
+if (!bare && Astro.locals.supabase && Astro.locals.isAdmin) {
+  const { count } = await Astro.locals.supabase
+    .from("messages").select("id", { count: "exact", head: true }).eq("status", "new");
+  newCount = count ?? 0;
+}
+
+const links = [
+  { href: "/admin", label: "Overview", icon: LayoutDashboard, active: path === "/admin" },
+  { href: "/admin/projects", label: "Projects", icon: FolderKanban, active: path.startsWith("/admin/projects") },
+  { href: "/admin/inbox", label: "Inbox", icon: Inbox, active: path.startsWith("/admin/inbox"), badge: newCount },
+  { href: "/admin/profile", label: "Profile", icon: CircleUser, active: path.startsWith("/admin/profile") },
+];
+---
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} · RN Admin</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      if (localStorage.getItem("theme") === "light") document.documentElement.classList.remove("dark");
+    </script>
+  </head>
+  <body class="min-h-dvh bg-background">
+    {bare ? (
+      <slot />
+    ) : (
+      <div class="flex min-h-dvh">
+        <aside style="view-transition-name: admin-sidebar" class="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 border-r border-sidebar-border bg-sidebar p-4 md:flex">
+          <a href="/admin" class="flex items-center gap-2 px-2 pt-1">
+            <Logo />
+            <span class="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-highlight uppercase">Admin</span>
+          </a>
+          <a href="/admin/projects/new" class="flex h-10 items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/85">
+            <Plus className="size-4" /> New project
+          </a>
+          <nav class="grid gap-1">
+            <p class="px-3 pb-1 text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">Workspace</p>
+            {links.map((l) => (
+              <a href={l.href} aria-current={l.active ? "page" : undefined}
+                class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-foreground">
+                <l.icon className="size-4" />
+                {l.label}
+                {l.badge ? <span class="ml-auto rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">{l.badge}</span> : null}
+              </a>
+            ))}
+            <a href="/" target="_blank" rel="noopener" class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-muted-foreground hover:bg-sidebar-accent hover:text-foreground">
+              <ExternalLink className="size-4" /> View site
+            </a>
+          </nav>
+          <div class="mt-auto grid gap-2 rounded-2xl border border-sidebar-border p-3">
+            <div class="flex items-center gap-3">
+              <span class="grid size-9 place-items-center rounded-full bg-primary font-heading text-xs font-bold text-primary-foreground">RN</span>
+              <div class="grid min-w-0 text-sm"><span class="font-medium">Randy Nene</span><span class="truncate text-xs text-muted-foreground">{user?.email}</span></div>
+            </div>
+            <form method="post" action="/admin/logout">
+              <button class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-muted-foreground hover:bg-sidebar-accent hover:text-foreground">
+                <LogOut className="size-3.5" /> Sign out
+              </button>
+            </form>
+          </div>
+        </aside>
+
+        <div class="flex min-w-0 flex-1 flex-col">
+          <!-- mobile top bar -->
+          <header class="sticky top-0 z-30 flex items-center gap-2 border-b border-border bg-background/90 px-4 py-3 backdrop-blur md:hidden">
+            <a href="/admin"><Logo wordmark={false} /></a>
+            <nav class="ml-auto flex gap-1">
+              {links.map((l) => (
+                <a href={l.href} aria-current={l.active ? "page" : undefined} aria-label={l.label}
+                  class="relative grid size-9 place-items-center rounded-full text-muted-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground">
+                  <l.icon className="size-4" />
+                  {l.badge ? <span class="absolute top-1 right-1 size-2 rounded-full bg-primary"></span> : null}
+                </a>
+              ))}
+              <a href="/admin/projects/new" aria-label="New project" class="grid size-9 place-items-center rounded-full bg-primary text-primary-foreground"><Plus className="size-4" /></a>
+            </nav>
+          </header>
+          <main class="mx-auto w-full max-w-6xl flex-1 p-5 sm:p-8">
+            <slot />
+          </main>
+        </div>
+      </div>
+    )}
+    <Toaster client:idle position="bottom-right" />
+  </body>
+</html>

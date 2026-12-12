@@ -1,0 +1,15 @@
+---
+import AdminLayout from "@/layouts/admin.astro";
+import ProfileEditor from "@/components/admin/ProfileEditor.tsx";
+import { DEFAULT_PROFILE, PROFILE_COLUMNS, type ProfileRow } from "@/lib/profile";
+
+const sb = Astro.locals.supabase!;
+const { data, error } = await sb.from("profile").select(PROFILE_COLUMNS).eq("id", 1).maybeSingle();
+// 42P01 / PGRST205: the profile table hasn't been created yet.
+const tableMissing = !!error && (error.code === "42P01" || error.code === "PGRST205");
+const initial: ProfileRow = { ...DEFAULT_PROFILE, ...((data as ProfileRow | null) ?? {}) };
+---
+<AdminLayout title="Profile">
+  {error && !tableMissing && <p class="mb-6 rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">Couldn't load your profile: {error.message}</p>}
+  <ProfileEditor client:load initial={initial} tableMissing={tableMissing} />
+</AdminLayout>

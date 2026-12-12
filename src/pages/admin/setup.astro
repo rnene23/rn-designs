@@ -1,0 +1,32 @@
+---
+import AdminLayout from "@/layouts/admin.astro";
+import Logo from "@/components/Logo.astro";
+import { supabaseConfigured } from "@/lib/supabase";
+if (supabaseConfigured) return Astro.redirect("/admin");
+
+const steps = [
+  ["Create a free Supabase project", "Go to supabase.com → New project. Pick a region close to you and save the database password somewhere safe."],
+  ["Run the database setup", "In Supabase → SQL Editor, paste and run supabase/schema.sql. Optionally run supabase/seed.sql to load the placeholder projects."],
+  ["Create your admin login", "Authentication → Users → Add user (your email + a strong password). Then run the last line of schema.sql with your email to make that user the admin."],
+  ["Turn off public sign-ups", "Authentication → Sign In / Providers → turn off “Allow new users to sign up”, so only you can have an account."],
+  ["Add your keys", "Copy .env.example to .env and paste your Project URL and publishable (anon) key from Project Settings → API. Restart the dev server."],
+];
+---
+<AdminLayout title="Setup" bare>
+  <div class="mx-auto grid max-w-2xl gap-8 px-5 py-16">
+    <Logo />
+    <div class="grid gap-2">
+      <h1 class="text-3xl font-semibold">Connect the admin portal</h1>
+      <p class="text-muted-foreground">The portal needs a Supabase project for your login, project data and image storage. It takes about 10 minutes, once.</p>
+    </div>
+    <ol class="grid gap-3">
+      {steps.map(([t, b], i) => (
+        <li class="flex gap-4 rounded-2xl border border-border bg-card p-5">
+          <span class="grid size-8 shrink-0 place-items-center rounded-full bg-primary font-heading text-sm font-bold text-primary-foreground">{i + 1}</span>
+          <div class="grid gap-1"><p class="font-semibold">{t}</p><p class="text-sm text-muted-foreground">{b}</p></div>
+        </li>
+      ))}
+    </ol>
+    <p class="text-sm text-muted-foreground">Until then, the public site keeps showing the placeholder projects.</p>
+  </div>
+</AdminLayout>
