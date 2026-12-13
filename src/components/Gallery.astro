@@ -1,8 +1,9 @@
 ---
 // Case study gallery: an endless, draggable marquee of screens. It drifts on
 // its own, pauses on hover, and can be dragged, swiped, flicked or scrolled
-// sideways. Clicking a screen opens it large with previous/next and a counter.
-import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
+// sideways. Clicking a screen opens it large with previous/next, a counter
+// and zoom (buttons, wheel, double-click, keys; drag to pan when zoomed).
+import { ChevronLeft, ChevronRight, Maximize2, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
 
 interface Props { images: { url: string; alt: string }[] }
 const { images } = Astro.props;
@@ -30,6 +31,12 @@ while (order.length < 6) order = order.concat(images.map((_, i) => i));
     <img data-lightbox-img src={images[0]?.url} alt="" draggable="false" />
   </figure>
   {images.length > 1 && <button type="button" class="lightbox__btn lightbox__nav lightbox__next" data-step="1" aria-label="Next image"><ChevronRight className="size-5" /></button>}
+  <div class="lightbox__zoom" role="group" aria-label="Zoom">
+    <button type="button" data-zoom="out" aria-label="Zoom out"><ZoomOut className="size-[18px]" /></button>
+    <output data-zoom-level aria-live="polite">100%</output>
+    <button type="button" data-zoom="in" aria-label="Zoom in"><ZoomIn className="size-[18px]" /></button>
+    <button type="button" data-zoom="reset" aria-label="Reset zoom"><RotateCcw className="size-[18px]" /></button>
+  </div>
   <span class="lightbox__count" data-lightbox-count aria-live="polite">1 / {images.length}</span>
   <script is:inline type="application/json" data-lightbox-images set:html={JSON.stringify(images)}></script>
 </dialog>
@@ -65,8 +72,27 @@ while (order.length < 6) order = order.concat(images.map((_, i) => i));
   .lightbox__frame {
     margin: 0; width: min(1100px, 100%); aspect-ratio: 16 / 10; overflow: hidden;
     border-radius: 2rem; border: 1px solid rgb(255 255 255 / 0.12); background: var(--card);
+    touch-action: none;
   }
-  .lightbox__frame img { width: 100%; height: 100%; object-fit: contain; transition: opacity 0.25s; user-select: none; }
+  .lightbox__frame img {
+    width: 100%; height: 100%; object-fit: contain; user-select: none;
+    transform-origin: 0 0; transition: opacity 0.25s, transform 0.18s ease-out; will-change: transform;
+  }
+  .lightbox__frame.is-zoomed { cursor: grab; }
+  .lightbox__frame.is-panning { cursor: grabbing; }
+  .lightbox__frame.is-panning img { transition: opacity 0.25s; }
+  .lightbox__zoom {
+    position: absolute; top: 20px; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 4px;
+    padding: 4px; border-radius: 9999px; color: #fff; background: rgb(255 255 255 / 0.08);
+    border: 1px solid rgb(255 255 255 / 0.18); backdrop-filter: blur(6px);
+  }
+  .lightbox__zoom button {
+    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9999px;
+    transition: background 0.2s, color 0.2s, opacity 0.2s;
+  }
+  .lightbox__zoom button:hover:not(:disabled) { background: var(--primary); color: var(--primary-foreground); }
+  .lightbox__zoom button:disabled { opacity: 0.35; }
+  .lightbox__zoom output { min-width: 52px; text-align: center; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .lightbox__btn {
     position: absolute; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 9999px;
     color: #fff; background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.22);
@@ -147,8 +173,72 @@ while (order.length < 6) order = order.concat(images.map((_, i) => i));
     // ── Lightbox ──
     const img = dialog.querySelector<HTMLImageElement>("[data-lightbox-img]")!;
     const count = dialog.querySelector<HTMLElement>("[data-lightbox-count]")!;
+    const frame = dialog.querySelector<HTMLElement>(".lightbox__frame")!;
+    const zoomLevel = dialog.querySelector<HTMLElement>("[data-zoom-level]")!;
+    const zoomBtn = (z: string) => dialog.querySelector<HTMLButtonElement>(`[data-zoom="${z}"]`)!;
+    const MIN = 1, MAX = 4;
+    let scale = 1, tx = 0, ty = 0;
+    const renderZoom = () => {
+      // keep the image covering the frame so it can't be dragged off it
+      const w = frame.clientWidth, h = frame.clientHeight;
+      tx = Math.min(0, Math.max(w - w * scale, tx));
+      ty = Math.min(0, Math.max(h - h * scale, ty));
+      img.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+      zoomLevel.textContent = `${Math.round(scale * 100)}%`;
+      frame.classList.toggle("is-zoomed", scale > 1);
+      zoomBtn("out").disabled = scale <= MIN;
+      zoomBtn("in").disabled = scale >= MAX;
+      zoomBtn("reset").disabled = scale === 1;
+    };
+    // zoom toward a point in the frame (its centre by default)
+    const zoomTo = (next: number, cx = frame.clientWidth / 2, cy = frame.clientHeight / 2) => {
+      next = Math.min(MAX, Math.max(MIN, next));
+      tx = cx - (cx - tx) * (next / scale);
+      ty = cy - (cy - ty) * (next / scale);
+      scale = next;
+      renderZoom();
+    };
+    const resetZoom = () => { scale = 1; tx = 0; ty = 0; renderZoom(); };
+    const point = (e: MouseEvent) => {
+      const r = frame.getBoundingClientRect();
+      return [e.clientX - r.left, e.clientY - r.top] as const;
+    };
+    zoomBtn("in").addEventListener("click", () => zoomTo(scale * 1.5));
+    zoomBtn("out").addEventListener("click", () => zoomTo(scale / 1.5));
+    zoomBtn("reset").addEventListener("click", resetZoom);
+    frame.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      zoomTo(scale * (e.deltaY < 0 ? 1.15 : 1 / 1.15), ...point(e));
+    }, { passive: false });
+    let pan: { x: number; y: number; tx: number; ty: number } | null = null;
+    let panned = 0;
+    frame.addEventListener("dblclick", (e) => {
+      if (panned > 5) return; // the release of a drag, not a real double-click
+      if (scale > 1) resetZoom(); else zoomTo(2.5, ...point(e));
+    });
+    frame.addEventListener("pointerdown", (e) => {
+      panned = 0;
+      if (scale <= 1 || e.button !== 0) return;
+      pan = { x: e.clientX, y: e.clientY, tx, ty };
+      frame.setPointerCapture(e.pointerId);
+      frame.classList.add("is-panning");
+    });
+    frame.addEventListener("pointermove", (e) => {
+      if (!pan) return;
+      panned = Math.max(panned, Math.abs(e.clientX - pan.x) + Math.abs(e.clientY - pan.y));
+      tx = pan.tx + e.clientX - pan.x;
+      ty = pan.ty + e.clientY - pan.y;
+      renderZoom();
+    });
+    const endPan = () => { pan = null; frame.classList.remove("is-panning"); };
+    frame.addEventListener("pointerup", endPan);
+    frame.addEventListener("pointercancel", endPan);
+    dialog.addEventListener("close", resetZoom);
+    renderZoom();
+
     let cur = 0;
     const show = (i: number) => {
+      resetZoom();
       cur = (i + images.length) % images.length;
       img.style.opacity = "0";
       setTimeout(() => {
@@ -174,6 +264,9 @@ while (order.length < 6) order = order.concat(images.map((_, i) => i));
     dialog.addEventListener("keydown", (e) => {
       if (e.key === "ArrowLeft") show(cur - 1);
       if (e.key === "ArrowRight") show(cur + 1);
+      if (e.key === "+" || e.key === "=") zoomTo(scale * 1.5);
+      if (e.key === "-") zoomTo(scale / 1.5);
+      if (e.key === "0") resetZoom();
     });
   });
 </script>
