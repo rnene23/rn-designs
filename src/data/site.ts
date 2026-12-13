@@ -61,15 +61,30 @@ export const approach = [
 ];
 
 export const tools = {
-  design: ["Figma", "FigJam", "Photoshop", "Illustrator", "After Effects"],
-  code: ["HTML", "CSS", "JavaScript", "Tailwind CSS", "Astro", "Git"],
+  design: {
+    description: "Product UI, visual design, and brand systems.",
+    items: ["Figma", "FigJam", "Photoshop", "Illustrator", "After Effects"],
+  },
+  code: {
+    description: "Build, style, and ship responsive web experiences.",
+    items: ["HTML", "CSS", "JavaScript", "Tailwind CSS", "Astro", "Git"],
+  },
 };
 
 // Past roles, newest first. The Experience section stays hidden while this is empty.
-// Placeholder roles: replace with your real experience.
-export const experience: { role: string; place: string; years: string }[] = [
-  { role: "UX/UI Designer", place: "Freelance · RN Designs", years: "2022 to now" },
-  { role: "Graphic Designer", place: "Company name", years: "2020 to 2022" },
+export const experience: { role: string; place: string; years: string; summary?: string }[] = [
+  {
+    role: "UX/UI Designer",
+    place: "Cloud Employee",
+    years: "2021 to 2026",
+    summary: "Designed user-centered interfaces and digital product experiences.",
+  },
+  {
+    role: "UX/UI Designer / Front-end Developer",
+    place: "Cloud Development Resources, Inc.",
+    years: "2020 to 2021",
+    summary: "Designed interfaces and translated approved designs into responsive front-end experiences.",
+  },
 ];
 
 export const projectTypes = [

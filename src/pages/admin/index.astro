@@ -57,7 +57,7 @@ const stats = [
           <a href="/admin/inbox" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">Open inbox <ArrowRight className="size-3.5" /></a>
         </div>
         {(recentMsgs.data ?? []).length === 0 ? (
-          <p class="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">No messages yet. They'll appear here when someone uses “Start a Project” or “Request My Resume”.</p>
+          <p class="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">No messages yet. They'll appear here when someone uses “Start a project” or “Request my resume”.</p>
         ) : (
           <ul class="grid">
             {recentMsgs.data!.map((m) => (

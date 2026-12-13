@@ -29,7 +29,7 @@ interface Props {
 }
 
 /**
- * "Start a Project" and "Request My Resume" pop-ups.
+ * "Start a project" and "Request my resume" pop-ups.
  * Open them from anywhere with an element carrying data-open="project" | "resume".
  *
  * Submissions are saved to the Supabase `messages` table (admin inbox). If
@@ -125,7 +125,7 @@ export default function ContactDialogs({ email, projectTypes }: Props) {
 
   return (
     <>
-      {/* Start a Project */}
+      {/* Start a project */}
       <Dialog open={open === "project"} onOpenChange={(o) => !o && setOpen(null)}>
         <DialogContent className="gap-6 rounded-3xl border border-border bg-card p-7 sm:max-w-lg">
           {sent === "project" ? (
@@ -187,7 +187,7 @@ export default function ContactDialogs({ email, projectTypes }: Props) {
         </DialogContent>
       </Dialog>
 
-      {/* Request My Resume */}
+      {/* Request my resume */}
       <Dialog open={open === "resume"} onOpenChange={(o) => !o && setOpen(null)}>
         <DialogContent className="gap-6 rounded-3xl border border-border bg-card p-7 sm:max-w-lg">
           {sent === "resume" ? (

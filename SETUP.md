@@ -37,7 +37,7 @@ The site runs without any setup and shows placeholder projects. To manage real p
 - **Overview:** counts of published projects, drafts, new messages and images, plus recent activity.
 - **Projects:** create, edit, publish or unpublish, feature on Home, set the display order, and delete.
 - **Images:** drag and drop uploads (up to 10 MB each), drag to reorder, pick the cover, add alt text, delete.
-- **Inbox:** "Start a Project" and "Request My Résumé" messages from the site. You can reply by email, archive, mark unread or delete.
+- **Inbox:** "Start a project" and "Request my resume" messages from the site. You can reply by email, archive, mark unread or delete.
 
 Published changes appear on the live site within about a minute, because pages are cached for 60 seconds.
 
