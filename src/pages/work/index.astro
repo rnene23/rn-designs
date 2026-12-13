@@ -20,7 +20,7 @@ const counts = Object.fromEntries(
 );
 ---
 <Layout title="Work" description="Selected UX/UI, graphic design and branding projects by RN Designs.">
-  <section class="relative isolate overflow-hidden pt-40 pb-[72px]">
+  <section class="relative isolate overflow-hidden pt-[182px] pb-[88px]">
     <Backdrop x="50%" y="0%" fade="bottom" />
     <div class="relative z-10 mx-auto grid max-w-6xl justify-items-center gap-6 px-6 text-center">
       <Eyebrow center>Portfolio</Eyebrow>
@@ -54,7 +54,7 @@ const counts = Object.fromEntries(
           <p class="mt-2 text-muted-foreground">Projects are being prepared. Check back soon, or get in touch to see recent work.</p>
         </div>
       )}
-      <div class="work-grid grid auto-rows-fr gap-6" id="work-grid">
+      <div class="work-grid grid auto-rows-fr gap-8" id="work-grid">
         {projects.map((p, i) => <div data-item data-category={p.category} {...rowMark(i)}><ProjectCard project={p} /></div>)}
       </div>
       <p id="work-empty" class="hidden rounded-3xl border border-dashed border-border p-12 text-center text-muted-foreground">

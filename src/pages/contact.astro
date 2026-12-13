@@ -10,12 +10,13 @@ import { getProfile } from "@/lib/profile";
 
 const site = await getProfile(Astro.locals);
 cachePublic(Astro.response.headers);
+const gmailCompose = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(site.email)}`;
 ---
 <Layout title="Contact" description="Start a project or request a resume from RN Designs.">
-  <section class="relative isolate overflow-hidden pt-40 pb-[72px]">
-    <Backdrop x="50%" y="100%" fade="top" />
+  <section class="relative isolate overflow-hidden pt-[182px] pb-[120px]">
+    <Backdrop x="50%" y="calc(100% + 280px)" fade="top" />
     <div class="relative z-10 mx-auto grid max-w-6xl gap-14 px-6">
-      <div class="mx-auto grid max-w-3xl justify-items-center gap-6 text-center">
+      <div class="mx-auto mb-8 grid max-w-3xl justify-items-center gap-6 text-center">
         <Eyebrow center>Contact</Eyebrow>
         <h1 class="text-[clamp(2.5rem,6vw,4.75rem)] leading-[1.02] font-bold">
           Get in <span class="text-highlight">touch.</span>
@@ -25,7 +26,7 @@ cachePublic(Astro.response.headers);
         </p>
       </div>
 
-      <div class="grid gap-6 md:grid-cols-2">
+      <div class="grid gap-8 md:grid-cols-2">
         <article class="grid content-start justify-items-start gap-5 rounded-[2rem] border border-border bg-card/80 p-8 backdrop-blur" data-reveal>
           <span class="grid size-12 place-items-center rounded-2xl bg-primary text-primary-foreground"><Sparkles className="size-5" /></span>
           <div class="grid gap-2">
@@ -49,9 +50,9 @@ cachePublic(Astro.response.headers);
           {site.email && (
             <div class="grid justify-items-start gap-3.5">
               <span class="text-xs font-semibold tracking-[0.18em] text-muted-foreground uppercase">Prefer email?</span>
-              <a href={`mailto:${site.email}`} class="text-[clamp(1.4rem,2.6vw,2rem)] leading-tight font-semibold break-all text-highlight hover:underline">{site.email}</a>
+              <a href={gmailCompose} target="_blank" rel="noopener noreferrer" class="text-[clamp(1.4rem,2.6vw,2rem)] leading-tight font-semibold break-all text-highlight hover:underline">{site.email}</a>
               <div class="mt-1 flex flex-wrap gap-2.5">
-                <a href={`mailto:${site.email}`} class={cn(buttonVariants({ size: "pill" }))}>
+                <a href={gmailCompose} target="_blank" rel="noopener noreferrer" class={cn(buttonVariants({ size: "pill" }))}>
                   <Mail /> Send an email
                 </a>
                 <Button size="pill" variant="outline" type="button" data-copy-email={site.email}>
