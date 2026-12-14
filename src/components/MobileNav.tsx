@@ -42,10 +42,10 @@ export default function MobileNav({ links, current }: Props) {
         </nav>
         <div className="mt-auto grid gap-3">
           <Button size="pill-lg" data-open="project" onClick={() => setOpen(false)}>
-            Start a Project <ArrowRight />
+            Start a project <ArrowRight />
           </Button>
           <Button size="pill-lg" variant="outline" data-open="resume" onClick={() => setOpen(false)}>
-            Request My Resume
+            Request my resume
           </Button>
         </div>
       </SheetContent>

@@ -80,7 +80,7 @@ drop policy if exists "images admin write" on public.project_images;
 create policy "images admin write" on public.project_images for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
--- ---------- Messages (Start a Project / Request Résumé) ----------
+-- ---------- Messages (Start a project / Request my resume) ----------
 create table if not exists public.messages (
   id uuid primary key default gen_random_uuid(),
   kind text not null check (kind in ('project', 'resume')),
@@ -183,7 +183,7 @@ values (1,
   'Available for freelance projects & full-time roles',
   E'I''m Randy Nene, a UX/UI and product designer with a background in visual design and front-end development. I focus on interfaces that are easy to understand and websites that load fast.\n\nPlaceholder bio: add a sentence or two about where you''re based, the kinds of teams you''ve worked with, and what you enjoy designing most.',
   '[{"label":"LinkedIn","href":"#"},{"label":"Behance","href":"#"},{"label":"Dribbble","href":"#"},{"label":"GitHub","href":"#"}]',
-  '[{"role":"UX/UI Designer","place":"Freelance · RN Designs","years":"2022 to now"},{"role":"Graphic Designer","place":"Company name","years":"2020 to 2022"}]'
+  '[{"role":"UX/UI Designer","place":"Cloud Employee","years":"2021 to 2026","summary":"Designed user-centered interfaces and digital product experiences."},{"role":"UX/UI Designer / Front-end Developer","place":"Cloud Development Resources, Inc.","years":"2020 to 2021","summary":"Designed interfaces and translated approved designs into responsive front-end experiences."}]'
 )
 on conflict (id) do nothing;
 

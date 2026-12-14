@@ -1,8 +1,5 @@
 ---
-// Small uppercase label with a line. `center` puts a line on both sides.
-interface Props { class?: string; center?: boolean }
-const { class: className = "", center = false } = Astro.props;
+interface Props { class?: string }
+const { class: className = "" } = Astro.props;
 ---
-<p class:list={["flex items-center gap-3 text-xs font-semibold tracking-[0.2em] text-highlight uppercase", className]}>
-  <span class="h-px w-8 bg-current"></span><slot />{center && <span class="h-px w-8 bg-current"></span>}
-</p>
+<p class:list={["eyebrow", className]}><slot /></p>

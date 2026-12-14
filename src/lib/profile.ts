@@ -6,7 +6,7 @@ import { defaultBio, experience as defaultExperience, site } from "@/data/site"
 import { publicImageUrl } from "@/lib/supabase"
 
 export interface Social { label: string; href: string }
-export interface Role { role: string; place: string; years: string }
+export interface Role { role: string; place: string; years: string; summary?: string }
 
 export interface ProfileRow {
   owner: string

@@ -170,9 +170,20 @@ export default function ProfileEditor({ initial, tableMissing }: { initial: Prof
     const clean: ProfileRow = {
       ...data,
       socials: data.socials.map((s) => ({ label: s.label.trim(), href: s.href.trim() })).filter((s) => s.label || s.href),
-      experience: data.experience.map((e) => ({ role: e.role.trim(), place: e.place.trim(), years: e.years.trim() })).filter((e) => e.role || e.place || e.years),
+      experience: data.experience.map((e) => {
+        const summary = e.summary?.trim()
+        return {
+          role: e.role.trim(),
+          place: e.place.trim(),
+          years: e.years.trim(),
+          ...(summary ? { summary } : {}),
+        }
+      }).filter((e) => e.role || e.place || e.years),
     }
-    const { error } = await sb.from("profile").upsert({ id: 1, ...clean })
+    const experienceOnly = JSON.stringify({ ...data, experience: saved.experience }) === JSON.stringify(saved)
+    const { error } = experienceOnly
+      ? await sb.from("profile").update({ experience: clean.experience }).eq("id", 1).select("id").single()
+      : await sb.from("profile").upsert({ id: 1, ...clean })
     setSaving(false)
     if (error) return toast.error(`Couldn't save: ${error.message}`)
     setData(clean); setSaved(clean)
@@ -308,11 +319,12 @@ export default function ProfileEditor({ initial, tableMissing }: { initial: Prof
               <Input aria-label="Years" className={cn(field, "col-start-2 sm:col-start-auto")} value={r.years} placeholder="e.g. 2022 to now" onChange={(e) => setRole(i, { years: e.target.value })} />
               <Button variant="outline" size="icon" className="col-start-3 row-start-1 size-11 rounded-xl sm:col-start-auto sm:row-start-auto" aria-label={`Remove ${r.role || "role"}`}
                 onClick={() => set("experience", data.experience.filter((_, idx) => idx !== i))}><X /></Button>
+              <Input aria-label="Impact summary" className={cn(field, "col-start-2 sm:col-span-3")} value={r.summary ?? ""} placeholder="One concise impact statement" onChange={(e) => setRole(i, { summary: e.target.value })} />
             </div>
           ))}
         </div>
         <Button variant="outline" size="sm" className="w-fit rounded-full border-dashed"
-          onClick={() => set("experience", [...data.experience, { role: "", place: "", years: "" }])}><Plus /> Add role</Button>
+          onClick={() => set("experience", [...data.experience, { role: "", place: "", years: "", summary: "" }])}><Plus /> Add role</Button>
       </Section>
     </div>
   )
