@@ -170,9 +170,20 @@ export default function ProfileEditor({ initial, tableMissing }: { initial: Prof
     const clean: ProfileRow = {
       ...data,
       socials: data.socials.map((s) => ({ label: s.label.trim(), href: s.href.trim() })).filter((s) => s.label || s.href),
-      experience: data.experience.map((e) => ({ role: e.role.trim(), place: e.place.trim(), years: e.years.trim() })).filter((e) => e.role || e.place || e.years),
+      experience: data.experience.map((e) => {
+        const summary = e.summary?.trim()
+        return {
+          role: e.role.trim(),
+          place: e.place.trim(),
+          years: e.years.trim(),
+          ...(summary ? { summary } : {}),
+        }
+      }).filter((e) => e.role || e.place || e.years),
     }
-    const { error } = await sb.from("profile").upsert({ id: 1, ...clean })
+    const experienceOnly = JSON.stringify({ ...data, experience: saved.experience }) === JSON.stringify(saved)
+    const { error } = experienceOnly
+      ? await sb.from("profile").update({ experience: clean.experience }).eq("id", 1).select("id").single()
+      : await sb.from("profile").upsert({ id: 1, ...clean })
     setSaving(false)
     if (error) return toast.error(`Couldn't save: ${error.message}`)
     setData(clean); setSaved(clean)
