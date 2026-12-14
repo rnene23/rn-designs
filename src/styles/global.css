@@ -6,6 +6,17 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@layer components {
+    .eyebrow {
+        @apply inline-flex w-fit max-w-full items-center gap-[0.55rem] rounded-full border border-border bg-card px-[0.8rem] py-[0.4rem] text-xs leading-normal font-semibold tracking-[0.13em] text-foreground uppercase;
+    }
+
+    .eyebrow::before {
+        @apply size-[0.35rem] shrink-0 rounded-full bg-primary;
+        content: "";
+    }
+}
+
 @theme inline {
     /* Every transition-* utility defaults to a soft 300ms ease */
     --default-transition-duration: 300ms;

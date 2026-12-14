@@ -103,7 +103,7 @@ export default function ContactDialogs({ email, projectTypes }: Props) {
   }
 
   const Eyebrow = ({ children }: { children: React.ReactNode }) => (
-    <p className="text-[11px] font-semibold tracking-[0.18em] text-muted-foreground uppercase">
+    <p className="eyebrow">
       {children}
     </p>
   )

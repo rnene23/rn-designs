@@ -35,7 +35,7 @@ const facts = [
         <ArrowLeft className="size-4" /> Back to work
       </a>
       <div class="mx-auto grid max-w-4xl justify-items-center gap-6 text-center">
-        <Eyebrow center>{project.type}</Eyebrow>
+        <Eyebrow>{project.type}</Eyebrow>
         <h1 class="text-[clamp(3rem,7vw,5.5rem)] leading-none font-bold">{project.title}</h1>
         <p class="max-w-xl text-xl text-muted-foreground">{project.tagline}</p>
         {project.builtByMe && (
@@ -118,7 +118,7 @@ const facts = [
     </section>}
 
     {next && <section class="grid gap-6" data-reveal>
-      <p class="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">Next project</p>
+      <Eyebrow>Next project</Eyebrow>
       <div class="max-w-md"><ProjectCard project={next} /></div>
     </section>}
   </div>
