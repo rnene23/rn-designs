@@ -1,5 +1,7 @@
 ---
 import "../styles/global.css";
+import headingFont from "@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-wght-normal.woff2?url";
+import bodyFont from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import ContactDialogs from "@/components/ContactDialogs.tsx";
@@ -20,6 +22,9 @@ const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${prof
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta name="theme-color" content="#0a0b09" />
+    <!-- Fetch both fonts straight away so text does not show in a system font first -->
+    <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script is:inline>
       // Dark by default; respect a saved choice. Runs before paint to avoid a flash.

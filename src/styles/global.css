@@ -21,7 +21,7 @@
     /* Every transition-* utility defaults to a soft 300ms ease */
     --default-transition-duration: 300ms;
     --default-transition-timing-function: cubic-bezier(.4, 0, .2, 1);
-    --font-heading: 'Google Sans Flex Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-heading: 'Google Sans Flex Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
     --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
     /* RN Creative brand scale (matches logo · #CAF402) */
