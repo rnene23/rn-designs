@@ -50,8 +50,11 @@ const farCircles = [80, 106, 132];
 </div>
 
 <style>
+  /* --cx: shared centre of the glow, circles and labels, nudged right to sit
+     behind the head (phones have no photo, so they stay centred) */
+  .portrait--hero { --cx: 58%; }
   .portrait__glow {
-    position: absolute; left: 50%; top: 50%; width: 84%; aspect-ratio: 1;
+    position: absolute; left: var(--cx, 50%); top: 50%; width: 84%; aspect-ratio: 1;
     translate: -50% -50%; border-radius: 9999px;
     background: radial-gradient(closest-side, color-mix(in oklab, var(--color-brand-400) 22%, transparent), transparent 75%);
   }
@@ -74,7 +77,7 @@ const farCircles = [80, 106, 132];
     mask-image: linear-gradient(to bottom, #000 88%, transparent);
   }
   .circle {
-    position: absolute; z-index: -1; left: 50%; top: 36%; width: calc(2 * var(--d)); aspect-ratio: 1;
+    position: absolute; z-index: -1; left: var(--cx); top: 36%; width: calc(2 * var(--d)); aspect-ratio: 1;
     translate: -50% -50%; border-radius: 9999px; pointer-events: none;
     /* 1px line centred on the radius */
     box-shadow: 0 0 0 .5px var(--ring-line), inset 0 0 0 .5px var(--ring-line);
@@ -89,7 +92,7 @@ const farCircles = [80, 106, 132];
   /* --r is the ring's radius; the second rotate keeps the text upright */
   .orbit__label {
     --r: 54cqw;
-    position: absolute; left: 50%; top: 36%; translate: -50% -50%; white-space: nowrap;
+    position: absolute; left: var(--cx); top: 36%; translate: -50% -50%; white-space: nowrap;
     animation: orbit 48s linear infinite;
   }
   .orbit__label--inner { --r: 28cqw; animation-direction: reverse; }
@@ -100,6 +103,9 @@ const farCircles = [80, 106, 132];
   @media (min-width: 640px) and (max-width: 1279px) {
     .orbit__label { font-size: 12px; padding: 6px 11px; }
   }
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .portrait--hero { --cx: 54%; } /* less room on the right */
+  }
   @media (min-width: 640px) and (max-width: 1023px) {
     /* stacked layout: room for the outer ring below the buttons */
     .portrait--hero { margin-top: 48px; }
@@ -107,7 +113,7 @@ const farCircles = [80, 106, 132];
     .circle--outer { --d: 56%; }
   }
   @media (max-width: 639px) {
-    .portrait--hero { aspect-ratio: auto; height: 350px; }
+    .portrait--hero { --cx: 50%; aspect-ratio: auto; height: 350px; }
     .portrait--hero .portrait__photo { display: none; }
     .orbit__label { --r: 150px; top: 50%; font-size: 10px; padding: 4px 7px; gap: 4px; }
     .orbit__label--inner { --r: 60px; }
