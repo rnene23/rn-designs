@@ -38,7 +38,7 @@ export const services = [
     icon: "layout",
     title: "UX/UI Design",
     body: "Research, user flows, wireframes, prototypes and polished interfaces for web and mobile products.",
-    points: ["User research", "Wireframes & prototypes", "Design systems"],
+    points: ["Discover", "Research", "Plan", "Wireframes", "Prototype"],
   },
   {
     icon: "palette",
@@ -49,7 +49,7 @@ export const services = [
   {
     icon: "code",
     title: "Front-end Development",
-    body: "Fast, responsive static websites in HTML, CSS and JavaScript, built straight from the design.",
+    body: "Fast, responsive websites built through vibe coding, from the approved design to a live site.",
     points: ["Responsive builds", "Performance & SEO basics", "Hand-off ready code"],
   },
 ];
@@ -67,7 +67,7 @@ export const tools = {
   },
   code: {
     description: "Build, style, and ship responsive web experiences.",
-    items: ["HTML", "CSS", "JavaScript", "Tailwind CSS", "Astro", "Git"],
+    items: ["HTML", "CSS", "Tailwind CSS", "Astro", "Git"],
   },
 };
 

@@ -4,6 +4,8 @@ import Layout from "@/layouts/main.astro";
 import Backdrop from "@/components/Backdrop.astro";
 import Eyebrow from "@/components/Eyebrow.astro";
 import ProjectCard from "@/components/ProjectCard.astro";
+import ProjectRows from "@/components/ProjectRows.astro";
+import ServiceTiles from "@/components/ServiceTiles.astro";
 import HeroPortrait from "@/components/HeroPortrait.astro";
 import CtaBand from "@/components/CtaBand.astro";
 import { Button } from "@/components/ui/button";
@@ -33,6 +35,8 @@ const site = await getProfile(Astro.locals);
 // shown if there are any; otherwise the top of the list.
 const starred = projects.filter((p) => p.featured);
 const featuredProjects = (starred.length > 0 ? starred : projects).slice(0, 6);
+// Desktop shows moving rows; with three projects or fewer the plain cards look better.
+const showRows = featuredProjects.length > 3;
 cachePublic(Astro.response.headers);
 ---
 <Layout>
@@ -79,7 +83,8 @@ cachePublic(Astro.response.headers);
           View all work <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </a>
       </div>
-      <div class="grid auto-rows-fr gap-8 md:grid-cols-2 lg:grid-cols-3">
+      {showRows && <div class="hidden lg:block" data-reveal><ProjectRows projects={featuredProjects} class="grid" /></div>}
+      <div class:list={["grid auto-rows-fr gap-8 md:grid-cols-2 lg:grid-cols-3", showRows && "lg:hidden"]}>
         {featuredProjects.map((p) => <div data-reveal><ProjectCard project={p} /></div>)}
       </div>
     </div>
@@ -94,7 +99,8 @@ cachePublic(Astro.response.headers);
         <h2 class="text-4xl font-semibold sm:text-5xl">From idea to <span class="text-highlight">live website</span>.</h2>
         <p class="text-lg text-muted-foreground">Design and development from one person, so the site you approve is the site that goes live.</p>
       </div>
-      <div class="grid gap-8 md:grid-cols-3">
+      <ServiceTiles class="hidden lg:grid" />
+      <div class="grid gap-8 md:grid-cols-3 lg:hidden">
         {services.map((s) => {
           const icon = icons[s.icon as keyof typeof icons];
           return (

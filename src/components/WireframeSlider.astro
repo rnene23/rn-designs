@@ -1,0 +1,122 @@
+---
+// Draggable before/after: a wireframe on the left, the finished screen on the right.
+// The wireframe is traced over public/images/ui-screen.webp, so a new screen needs new blocks.
+type Box = [x: number, y: number, w: number, h: number, r?: number];
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+
+const outlines: Box[] = [
+  [118, 7, 591, 35], [118, 51, 190, 158], [318, 51, 191, 74], [318, 135, 191, 74], [519, 51, 190, 158],
+  [118, 219, 391, 182], [519, 219, 190, 182], [25, 42, 77, 16, 5], [571, 17, 73, 14], [397, 227, 26, 13, 6], [664, 229, 35, 13, 6],
+  ...range(3).flatMap((i): Box[] => [[359, 81 + i * 13.3, 121, 5, 2.5], [359, 165 + i * 13.3, 121, 5, 2.5]]),
+  ...range(7).map((i): Box => [421, 266.5 + i * 18.4, 24, 9, 4.5]),
+];
+const circles = [[212, 121, 46], [212, 121, 34], [656, 24, 5], [675, 24, 5], [694, 24, 7.5], [43, 23, 7], [663, 163, 6.5], [685, 378, 10]];
+const lines = [248, 262, ...range(7).map((i) => 280.5 + i * 18.4)];
+const text: Box[] = [
+  [54, 18, 38, 10, 3], [125, 16, 88, 8, 3], [125, 29, 120, 4], [127, 62, 69, 6, 3], [328, 62, 40, 6, 3], [328, 146, 63, 6, 3],
+  [194, 112, 37, 13, 3], [598, 63, 32, 6, 3], [126, 231, 54, 6, 3], [529, 232, 48, 6, 3], [29, 385, 19, 5],
+  ...range(3).flatMap((i): Box[] => [
+    [43, 47.5 + i * 17, 26, 5], [43, 114 + i * 17, 30, 5], [31, 47 + i * 17, 6, 6, 3], [31, 113.5 + i * 17, 6, 6, 3],
+    [328, 81.5 + i * 13.3, 20, 4], [328, 165.5 + i * 13.3, 20, 4], [135, 170 + i * 9.5, 26, 4], [278, 170 + i * 9.5, 20, 4],
+  ]),
+  ...range(35).map((i): Box => [537.5 + (i % 7) * 24.4, 98.5 + Math.floor(i / 7) * 17.6, 6, 4]),
+  ...[107, 81, 74, 69, 76, 80, 61].flatMap((w, i): Box[] => {
+    const y = 269 + i * 18.4;
+    return [[130, y, 22, 4], [171, y, w, 4], [294, y, 30, 4], [358, y, 30, 4], [490, y, 5, 4]];
+  }),
+  ...[57, 74, 51, 75, 68, 77].flatMap((w, i): Box[] => {
+    const y = 252 + i * 25.1;
+    return [[529, y, w, 4], [529, y + 8.5, 28, 3, 1.5], [679, y + 2, 19, 8, 4]];
+  }),
+];
+---
+<svg
+  class="slider"
+  viewBox="0 0 540 312.6"
+  fill="none"
+  role="slider"
+  tabindex="0"
+  aria-label="Compare the wireframe with the finished design"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  aria-valuenow="50"
+  data-wireframe-slider
+>
+  <defs><clipPath id="ui-screen"><rect width="540" height="312.6" rx="8" /></clipPath></defs>
+  <rect x=".5" y=".5" width="539" height="311.6" rx="8" fill="var(--card)" stroke="currentColor" stroke-opacity=".5" />
+  <g transform="scale(.766) translate(-12 0)">
+    <g stroke="currentColor" stroke-opacity=".5" stroke-dasharray="5 4">
+      {outlines.map(([x, y, w, h, r = 7]) => <rect x={x} y={y} width={w} height={h} rx={r} />)}
+      {circles.map(([cx, cy, r]) => <circle cx={cx} cy={cy} r={r} />)}
+      <path d={lines.map((y) => `M125 ${y}H500`).join("")} />
+    </g>
+    <g fill="currentColor" fill-opacity=".2">
+      {text.map(([x, y, w, h, r = 2]) => <rect x={x} y={y} width={w} height={h} rx={r} />)}
+    </g>
+  </g>
+  <g clip-path="url(#ui-screen)">
+    <g class="finished"><image href="/images/ui-screen.webp" width="540" height="312.6" preserveAspectRatio="none" /></g>
+  </g>
+  <g class="handle">
+    <path d="M0-14V326.6" stroke="#caf402" stroke-width="2" />
+    <circle cy="156" r="15" fill="#caf402" />
+    <path d="M-4 151l-5 5 5 5M4 151l5 5-5 5" stroke="#0a0b09" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>
+
+<style>
+  .slider {
+    --split: 50;
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    outline: none;
+    cursor: ew-resize;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .finished { clip-path: inset(0 0 0 calc(var(--split) * 1%)); }
+  .handle { transform: translateX(calc(var(--split) * 5.4px)); }
+  .handle path:first-child { filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.6)); }
+  .handle circle { transition: r 0.2s; }
+  .slider:hover .handle circle,
+  .slider:global(.is-dragging) .handle circle { r: 19px; }
+  .slider:focus-visible .handle circle { stroke: var(--foreground); stroke-width: 3; }
+</style>
+
+<script>
+  document.querySelectorAll<SVGSVGElement>("[data-wireframe-slider]").forEach((slider) => {
+    let split = 50;
+    const set = (value: number) => {
+      split = Math.max(0, Math.min(100, value));
+      slider.style.setProperty("--split", String(split));
+      slider.setAttribute("aria-valuenow", String(Math.round(split)));
+    };
+    const follow = (e: PointerEvent) => {
+      const box = slider.getBoundingClientRect();
+      set(((e.clientX - box.left) / box.width) * 100);
+    };
+    const stop = () => slider.classList.remove("is-dragging");
+
+    slider.addEventListener("pointerdown", (e) => {
+      if (e.button) return;
+      slider.setPointerCapture(e.pointerId);
+      slider.classList.add("is-dragging");
+      follow(e);
+    });
+    slider.addEventListener("pointermove", (e) => { if (slider.classList.contains("is-dragging")) follow(e); });
+    slider.addEventListener("pointerup", stop);
+    slider.addEventListener("pointercancel", stop);
+    slider.addEventListener("lostpointercapture", stop);
+    slider.addEventListener("dragstart", (e) => e.preventDefault());
+
+    slider.addEventListener("keydown", (e) => {
+      const step: Record<string, number> = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, Home: -100, End: 100 };
+      if (!(e.key in step)) return;
+      e.preventDefault();
+      set(split + step[e.key]);
+    });
+  });
+</script>

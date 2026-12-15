@@ -1,0 +1,72 @@
+---
+// Home "What I do" on desktop: one large tile and two smaller ones, each with a drawing of the work.
+import { Check } from "lucide-react";
+import WireframeSlider from "./WireframeSlider.astro";
+import { mark, tone } from "@/data/logo";
+import { services } from "@/data/site";
+interface Props { class?: string }
+const { class: className = "" } = Astro.props;
+const [design, brand, code] = services;
+const colours = [
+  { hex: "#CAF402", dark: true },
+  { hex: "#879603", dark: false },
+  { hex: "#F4F6EE", dark: true },
+  { hex: "#0A0B09", dark: false },
+];
+const tile = "flex flex-col overflow-hidden rounded-[2rem] border border-border bg-card";
+const visual = "relative border-b border-border bg-[radial-gradient(90%_120%_at_50%_0,color-mix(in_oklab,var(--primary)_14%,transparent),transparent_70%)]";
+---
+<div class:list={["grid-cols-[7fr_5fr] gap-6", className]}>
+  <article class:list={[tile, "row-span-2"]} data-reveal>
+    <div class:list={[visual, "p-8"]}><WireframeSlider /></div>
+    <div class="grid flex-1 content-start gap-4 p-8">
+      <h3 class="text-4xl leading-[1.15] font-semibold">{design.title}</h3>
+      <p class="max-w-[46ch] text-[17px] leading-[1.65] text-muted-foreground">{design.body}</p>
+      <ul class="mt-3 flex flex-wrap gap-x-6 gap-y-2.5 text-[15px]">
+        {design.points.map((point) => <li class="flex items-center gap-2.5"><Check className="size-4 text-highlight" />{point}</li>)}
+      </ul>
+    </div>
+  </article>
+
+  <article class={tile} data-reveal>
+    <div class:list={[visual, "grid min-h-[150px] flex-1 grid-cols-2"]} aria-hidden="true">
+      <div class="relative">
+        <svg class="absolute inset-0 size-full" viewBox="-160 -20 747 468" fill="none">
+          <g stroke="currentColor" stroke-opacity=".28" stroke-width="2">
+            <circle cx="214" cy="214" r="217" />
+            <circle cx="214" cy="214" r="153" />
+            <path d="M-160 62H587M-160 366H587M62-20V448M366-20V448" />
+          </g>
+          <g fill="currentColor">{mark.map((p) => <path class={tone(p.shade)} d={p.d} />)}</g>
+        </svg>
+      </div>
+      <div class="grid grid-cols-2 border-l border-border text-[11px] font-semibold">
+        {colours.map((c) => <span class:list={["flex items-end px-3 py-2.5", c.dark ? "text-[#0a0b09]" : "text-white"]} style={`background:${c.hex}`}>{c.hex}</span>)}
+      </div>
+    </div>
+    <div class="grid gap-3 p-8">
+      <h3 class="text-[26px] leading-[1.15] font-semibold">{brand.title}</h3>
+      <p class="text-[15px] leading-[1.65] text-muted-foreground">{brand.body}</p>
+    </div>
+  </article>
+
+  <article class={tile} data-reveal>
+    <div class:list={[visual, "min-h-[150px] flex-1"]} aria-hidden="true">
+      <div class="absolute inset-x-8 top-8 bottom-0 overflow-hidden rounded-t-2xl border border-b-0 border-white/10 bg-[#0b0d0a] font-mono text-xs leading-normal font-medium text-[#c9cec2]">
+        <div class="flex gap-1.5 border-b border-white/10 px-3.5 py-2">
+          {[1, 2, 3].map(() => <i class="size-[9px] rounded-full bg-white/20"></i>)}
+        </div>
+        <div class="px-4 py-[9px] whitespace-pre [&_b]:font-medium [&_b]:text-[#caf402] [&_em]:text-[#8fa0ff] [&_em]:not-italic">
+          <div set:html={'&lt;<b>section</b> <em>class</em>="hero"&gt;'} />
+          <div set:html={'  &lt;<b>h1</b>&gt;Designing digital experiences&lt;/<b>h1</b>&gt;'} />
+          <div set:html={'  &lt;<b>a</b> <em>href</em>="/contact"&gt;Start a project&lt;/<b>a</b>&gt;'} />
+          <div set:html={'&lt;/<b>section</b>&gt;'} />
+        </div>
+      </div>
+    </div>
+    <div class="grid gap-3 p-8">
+      <h3 class="text-[26px] leading-[1.15] font-semibold">{code.title}</h3>
+      <p class="text-[15px] leading-[1.65] text-muted-foreground">{code.body}</p>
+    </div>
+  </article>
+</div>
