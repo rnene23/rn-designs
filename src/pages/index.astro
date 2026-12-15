@@ -4,7 +4,7 @@ import Layout from "@/layouts/main.astro";
 import Backdrop from "@/components/Backdrop.astro";
 import Eyebrow from "@/components/Eyebrow.astro";
 import ProjectCard from "@/components/ProjectCard.astro";
-import ProjectRows from "@/components/ProjectRows.astro";
+import ProjectCarousel from "@/components/ProjectCarousel.astro";
 import ServiceTiles from "@/components/ServiceTiles.astro";
 import HeroPortrait from "@/components/HeroPortrait.astro";
 import CtaBand from "@/components/CtaBand.astro";
@@ -35,8 +35,8 @@ const site = await getProfile(Astro.locals);
 // shown if there are any; otherwise the top of the list.
 const starred = projects.filter((p) => p.featured);
 const featuredProjects = (starred.length > 0 ? starred : projects).slice(0, 6);
-// Desktop shows moving rows; with three projects or fewer the plain cards look better.
-const showRows = featuredProjects.length > 3;
+// Desktop shows one moving row; with three projects or fewer the plain cards look better.
+const showRow = featuredProjects.length > 3;
 cachePublic(Astro.response.headers);
 ---
 <Layout>
@@ -83,8 +83,8 @@ cachePublic(Astro.response.headers);
           View all work <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </a>
       </div>
-      {showRows && <div class="hidden lg:block" data-reveal><ProjectRows projects={featuredProjects} class="grid" /></div>}
-      <div class:list={["grid auto-rows-fr gap-8 md:grid-cols-2 lg:grid-cols-3", showRows && "lg:hidden"]}>
+      {showRow && <div class="hidden min-w-0 lg:block" data-reveal><ProjectCarousel projects={featuredProjects} /></div>}
+      <div class:list={["grid auto-rows-fr gap-8 md:grid-cols-2 lg:grid-cols-3", showRow && "lg:hidden"]}>
         {featuredProjects.map((p) => <div data-reveal><ProjectCard project={p} /></div>)}
       </div>
     </div>

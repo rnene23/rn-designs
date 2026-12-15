@@ -1,52 +1,42 @@
 ---
-// Home "Design projects" on desktop: two rows that drift in opposite directions.
-// Visitors can drag them or scroll sideways; a row pauses while hovered.
+// Home "Design projects" on desktop: one slowly drifting row.
+// Visitors can drag it or scroll sideways; it pauses while hovered.
 import { ArrowUpRight } from "lucide-react";
 import ProjectVisual from "./ProjectVisual.astro";
 import type { Project } from "@/data/projects";
 interface Props { projects: Project[]; class?: string }
 const { projects, class: className = "" } = Astro.props;
-const half = Math.ceil(projects.length / 2);
-// Each row is drawn twice so it can loop. One set needs at least three cards to
-// fill the 1152px column, so a shorter row is repeated first.
-const rows = [projects.slice(0, half), projects.slice(half)]
-  .filter((row) => row.length > 0)
-  .map((row) => {
-    const times = Math.ceil(3 / row.length) * 2;
-    return Array.from({ length: times }, (_, n) => row.map((project) => ({ project, copy: n > 0 }))).flat();
-  });
+// The set is drawn twice so the row can loop. It needs at least three projects
+// to fill the 1152px column; the Home page only uses it for four or more.
+const cards = [false, true].flatMap((copy) => projects.map((project) => ({ project, copy })));
 ---
-<div class:list={["gap-8", className]}>
-  {rows.map((row, i) => (
-    <div class="rows-view" data-project-row={i % 2 ? "-1" : "1"}>
-      <div class="flex w-max will-change-transform">
-        {row.map(({ project, copy }) => (
-          <a
-            href={`/work/${project.slug}`}
-            class="group mr-8 grid w-[360px] shrink-0 content-start gap-3.5 [&_img]:transition-transform [&_img]:duration-500 hover:[&_img]:scale-[1.03]"
-            draggable="false"
-            aria-hidden={copy ? "true" : undefined}
-            tabindex={copy ? -1 : undefined}
-          >
-            <ProjectVisual project={project} class="aspect-[4/3] rounded-[24px]" />
-            <div class="flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <p class="text-[13px] text-muted-foreground">{project.type}</p>
-                <h3 class="text-xl leading-tight font-semibold">{project.title}</h3>
-              </div>
-              <span class="grid size-11 shrink-0 place-items-center rounded-full border border-border transition-colors group-hover:border-transparent group-hover:bg-primary group-hover:text-primary-foreground">
-                <ArrowUpRight className="size-[18px]" />
-              </span>
-            </div>
-          </a>
-        ))}
-      </div>
-    </div>
-  ))}
+<div class:list={["row-view", className]} data-project-row>
+  <div class="flex w-max will-change-transform">
+    {cards.map(({ project, copy }) => (
+      <a
+        href={`/work/${project.slug}`}
+        class="group mr-8 grid w-[360px] shrink-0 content-start gap-3.5 [&_img]:transition-transform [&_img]:duration-500 hover:[&_img]:scale-[1.03]"
+        draggable="false"
+        aria-hidden={copy ? "true" : undefined}
+        tabindex={copy ? -1 : undefined}
+      >
+        <ProjectVisual project={project} class="aspect-[4/3] rounded-[24px]" />
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-[13px] text-muted-foreground">{project.type}</p>
+            <h3 class="text-xl leading-tight font-semibold">{project.title}</h3>
+          </div>
+          <span class="grid size-11 shrink-0 place-items-center rounded-full border border-border transition-colors group-hover:border-transparent group-hover:bg-primary group-hover:text-primary-foreground">
+            <ArrowUpRight className="size-[18px]" />
+          </span>
+        </div>
+      </a>
+    ))}
+  </div>
 </div>
 
 <style>
-  .rows-view {
+  .row-view {
     overflow: hidden;
     cursor: grab;
     touch-action: pan-y;
@@ -55,18 +45,18 @@ const rows = [projects.slice(0, half), projects.slice(half)]
     -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
     mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
   }
-  .rows-view:global(.is-dragging) { cursor: grabbing; }
-  .rows-view:global(.is-dragging) a { pointer-events: none; }
+  .row-view:global(.is-dragging) { cursor: grabbing; }
+  .row-view:global(.is-dragging) a { pointer-events: none; }
 </style>
 
 <script>
   const DRIFT = 29; // px per second
-  const MAX_GLIDE = 800; // fastest a row can slide after being let go
+  const MAX_GLIDE = 800; // fastest the row can slide after being let go
   const still = matchMedia("(prefers-reduced-motion: reduce)");
 
   document.querySelectorAll<HTMLElement>("[data-project-row]").forEach((view) => {
     const track = view.firstElementChild as HTMLElement;
-    const drift = DRIFT * Number(view.dataset.projectRow);
+    const drift = DRIFT;
     let pos = 0;
     let speed = 0;
     let hover = false;
