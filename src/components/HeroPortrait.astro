@@ -1,7 +1,8 @@
 ---
 // Cut-out portrait over a soft lime glow. `variant="hero"` (Home) has two
 // rings of labels circling behind the photo in opposite directions, and sits
-// slightly right of centre; phones show the rings only. The circle lines use
+// slightly right of centre; phones hide it all (the page
+// backdrop puts circles behind the heading instead). The circle lines use
 // the same centre and radius as the labels (--r and --d below), so keep both
 // in step when resizing a ring.
 // `variant="about"` is centred with no labels. Photos: Admin → Profile.
@@ -51,7 +52,7 @@ const farCircles = [80, 106, 132];
 
 <style>
   /* --cx: shared centre of the glow, circles and labels, nudged right to sit
-     behind the head (phones have no photo, so they stay centred) */
+     behind the head */
   .portrait--hero { --cx: 58%; }
   .portrait__glow {
     position: absolute; left: var(--cx, 50%); top: 50%; width: 84%; aspect-ratio: 1;
@@ -103,6 +104,8 @@ const farCircles = [80, 106, 132];
   @media (min-width: 640px) and (max-width: 1279px) {
     .orbit__label { font-size: 12px; padding: 6px 11px; }
   }
+  /* sits 40px lower beside the text; the page backdrop's --hero-y matches */
+  @media (min-width: 1024px) { .portrait--hero { top: 40px; } }
   @media (min-width: 1024px) and (max-width: 1279px) {
     .portrait--hero { --cx: 54%; } /* less room on the right */
   }
@@ -112,14 +115,6 @@ const farCircles = [80, 106, 132];
     .orbit__label--outer { --r: 56cqw; }
     .circle--outer { --d: 56%; }
   }
-  @media (max-width: 639px) {
-    .portrait--hero { --cx: 50%; aspect-ratio: auto; height: 350px; }
-    .portrait--hero .portrait__photo { display: none; }
-    .orbit__label { --r: 150px; top: 50%; font-size: 10px; padding: 4px 7px; gap: 4px; }
-    .orbit__label--inner { --r: 60px; }
-    .circle { top: 50%; }
-    .circle--outer { --d: 150px; }
-    .circle--inner { --d: 60px; }
-  }
+  @media (max-width: 639px) { .portrait--hero { display: none; } }
   @media (prefers-reduced-motion: reduce) { .orbit__label { animation-play-state: paused; } }
 </style>

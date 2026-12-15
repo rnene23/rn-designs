@@ -223,6 +223,8 @@
   width: 90rem; height: 90rem; translate: -50% -50%; color: var(--ring-line);
   transition: transform 1.2s cubic-bezier(.2,.7,.2,1);
 }
+.backdrop__rings--phone { width: 60rem; height: 60rem; }
+@media (min-width: 640px) { .backdrop__rings--phone { display: none; } }
 .backdrop__tile { position: absolute; width: 56px; height: 56px; background: var(--tile); }
 .backdrop__vignette {
   position: absolute; inset: 0;

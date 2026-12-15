@@ -4,8 +4,9 @@
 // `fade` (default on) softens the top and bottom edges so the effect never
 // ends in a hard line; turn it off inside framed cards. "top" or "bottom"
 // fades that edge only, for a glow set on the other edge (y="100%" or "0%").
-// `rings={false}` drops the circles (the Home portrait draws its own).
-interface Props { variant?: "full" | "soft"; x?: string; y?: string; fade?: boolean | "top" | "bottom"; rings?: boolean }
+// `rings="phone"` shows the circles on phones only (on larger screens the
+// Home portrait draws its own).
+interface Props { variant?: "full" | "soft"; x?: string; y?: string; fade?: boolean | "top" | "bottom"; rings?: boolean | "phone" }
 const { variant = "full", x = "70%", y = "45%", fade = true, rings = true } = Astro.props;
 const full = variant === "full";
 // Pixel tiles snap to the 56px grid, mostly near the corners.
@@ -18,7 +19,7 @@ const tiles = [
   <div class="backdrop__glow"></div>
   <div class="backdrop__grid"></div>
   {full && rings && (
-    <svg class="backdrop__rings" viewBox="0 0 1000 1000" fill="none" data-rings>
+    <svg class:list={["backdrop__rings", rings === "phone" && "backdrop__rings--phone"]} viewBox="0 0 1000 1000" fill="none" data-rings>
       {[120, 210, 300, 390, 480].map((r) => (
         <circle cx="500" cy="500" r={r} stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke" />
       ))}
