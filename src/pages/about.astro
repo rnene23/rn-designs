@@ -26,8 +26,8 @@ cachePublic(Astro.response.headers);
         </h1>
         {profile.bioParagraphs.map((p, i) => <p class:list={["max-w-xl text-muted-foreground", i === 0 && "text-lg"]}>{p}</p>)}
         <div class="flex flex-wrap gap-3">
-          <Button size="pill-lg" data-open="resume">Request my resume <ArrowRight /></Button>
-          <Button size="pill-lg" variant="outline" data-open="project">Start a project</Button>
+          <Button size="pill-lg" data-open="project">Start a project <ArrowRight /></Button>
+          <Button size="pill-lg" variant="outline" data-open="resume">Request my resume</Button>
         </div>
       </div>
       {profile.aboutPhoto ? (

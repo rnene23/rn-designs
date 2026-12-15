@@ -1,14 +1,15 @@
 ---
-import { LogIn, Moon, Sun } from "lucide-react";
+import { ArrowRight, Moon, Sun } from "lucide-react";
 import Logo from "./Logo.astro";
 import MobileNav from "./MobileNav.tsx";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { nav } from "@/data/site";
 
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
-const current = nav.find((n) => isActive(n.href))?.href ?? "";
+// The logo links home, so the menus skip "Home" (the footer keeps it).
+const links = nav.filter((l) => l.href !== "/");
+const current = links.find((n) => isActive(n.href))?.href ?? "";
 ---
 <header class="site-header fixed inset-x-0 top-4 z-40 px-4">
   <div
@@ -19,7 +20,7 @@ const current = nav.find((n) => isActive(n.href))?.href ?? "";
     </a>
 
     <nav class="mx-auto hidden items-center gap-1 md:flex" aria-label="Main">
-      {nav.map((l) => (
+      {links.map((l) => (
         <a
           href={l.href}
           aria-current={isActive(l.href) ? "page" : undefined}
@@ -41,11 +42,9 @@ const current = nav.find((n) => isActive(n.href))?.href ?? "";
         <Sun className="hidden size-[18px] dark:block" />
         <Moon className="block size-[18px] dark:hidden" />
       </Button>
-      <a href="/admin/login" aria-label="Log in" title="Log in" class={cn(buttonVariants({ variant: "outline", size: "icon-pill" }))}>
-        <LogIn className="size-[18px]" />
-      </a>
+      <Button size="pill" data-open="project" className="hidden md:inline-flex">Start a project <ArrowRight /></Button>
       <div class="md:hidden">
-        <MobileNav client:media="(max-width: 767px)" links={nav} current={current} />
+        <MobileNav client:media="(max-width: 767px)" links={links} current={current} />
       </div>
     </div>
   </div>
