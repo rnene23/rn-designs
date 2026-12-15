@@ -49,7 +49,7 @@ const counts = Object.fromEntries(
       </div>
 
       {projects.length === 0 && (
-        <div class="rounded-3xl border border-dashed border-border px-6 py-20 text-center">
+        <div class="rounded-[24px] border border-dashed border-border px-6 py-20 text-center">
           <p class="font-heading text-xl font-semibold">New work is on the way.</p>
           <p class="mt-2 text-muted-foreground">Projects are being prepared. Check back soon, or get in touch to see recent work.</p>
         </div>
@@ -57,7 +57,7 @@ const counts = Object.fromEntries(
       <div class="work-grid grid auto-rows-fr gap-8" id="work-grid">
         {projects.map((p, i) => <div data-item data-category={p.category} {...rowMark(i)}><ProjectCard project={p} /></div>)}
       </div>
-      <p id="work-empty" class="hidden rounded-3xl border border-dashed border-border p-12 text-center text-muted-foreground">
+      <p id="work-empty" class="hidden rounded-[24px] border border-dashed border-border p-12 text-center text-muted-foreground">
         New projects in this category are coming soon.
       </p>
     </div>

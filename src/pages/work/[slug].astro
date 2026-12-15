@@ -65,9 +65,9 @@ const facts = [
         <h2 class="text-3xl font-semibold">Project overview</h2>
         {project.overview && <p class="text-lg leading-relaxed text-muted-foreground">{project.overview}</p>}
       </div>
-      <dl class="grid content-start gap-3">
+      <dl class="grid content-start gap-8">
         {facts.map((f) => (
-          <div class="flex items-start gap-4 rounded-2xl border border-border bg-card p-5">
+          <div class="flex items-start gap-4 rounded-[24px] border border-border bg-card p-5">
             <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-highlight"><f.icon className="size-4" /></span>
             <div class="grid gap-0.5"><dt class="text-xs text-muted-foreground">{f.label}</dt><dd class="font-medium">{f.value}</dd></div>
           </div>
@@ -75,7 +75,7 @@ const facts = [
       </dl>
     </section>
 
-    {project.problem.trim() && <section id="problem" class="grid gap-4 rounded-[2rem] border border-border bg-card p-8 sm:p-12" data-reveal>
+    {project.problem.trim() && <section id="problem" class="grid gap-4 rounded-[24px] border border-border bg-card p-8 sm:p-12" data-reveal>
       <Eyebrow>The problem</Eyebrow>
       <p class="max-w-3xl font-heading text-2xl leading-snug font-medium sm:text-3xl">{project.problem}</p>
     </section>}
@@ -85,9 +85,9 @@ const facts = [
         <Eyebrow>Process</Eyebrow>
         <h2 class="text-3xl font-semibold sm:text-4xl">How I got there</h2>
       </div>
-      <ol class="grid gap-6 md:grid-cols-2">
+      <ol class="grid gap-8 md:grid-cols-2">
         {project.process.map((s, i) => (
-          <li class="grid gap-3 rounded-[2rem] border border-border bg-card p-7" data-reveal>
+          <li class="grid gap-3 rounded-[24px] border border-border bg-card p-7" data-reveal>
             <span class="font-heading text-sm font-semibold text-highlight">{String(i + 1).padStart(2, "0")}</span>
             <h3 class="text-xl font-semibold">{s.title}</h3>
             <p class="text-sm leading-relaxed text-muted-foreground">{s.body}</p>
@@ -107,9 +107,9 @@ const facts = [
         <div class="grid gap-4"><Eyebrow>Results</Eyebrow><h2 class="text-3xl font-semibold sm:text-4xl">Impact</h2></div>
         {isPlaceholder && <span class="text-xs text-muted-foreground">Sample figures. Replace with real results.</span>}
       </div>
-      <div class="grid gap-6 sm:grid-cols-3">
+      <div class="grid gap-8 sm:grid-cols-3">
         {project.results.map((r) => (
-          <div class="grid gap-2 rounded-[2rem] border border-border bg-card p-7">
+          <div class="grid gap-2 rounded-[24px] border border-border bg-card p-7">
             <span class="font-heading text-4xl font-bold text-highlight">{r.value}</span>
             <span class="text-sm text-muted-foreground">{r.label}</span>
           </div>

@@ -15,8 +15,8 @@ const gmailCompose = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIC
 <Layout title="Contact" description="Start a project or request a resume from RN Creative.">
   <section class="relative isolate overflow-hidden pt-[182px] pb-[120px]">
     <Backdrop x="50%" y="calc(100% + 280px)" fade="top" />
-    <div class="relative z-10 mx-auto grid max-w-6xl gap-14 px-6">
-      <div class="mx-auto mb-8 grid max-w-3xl justify-items-center gap-6 text-center">
+    <div class="relative z-10 mx-auto grid max-w-6xl gap-8 px-6">
+      <div class="mx-auto mb-14 grid max-w-3xl justify-items-center gap-6 text-center">
         <Eyebrow>Contact</Eyebrow>
         <h1 class="text-[clamp(2.5rem,6vw,4.75rem)] leading-[1.02] font-bold">
           Get in <span class="text-highlight">touch.</span>
@@ -27,7 +27,7 @@ const gmailCompose = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIC
       </div>
 
       <div class="grid gap-8 md:grid-cols-2">
-        <article class="grid content-start justify-items-start gap-5 rounded-[2rem] border border-border bg-card/80 p-8 backdrop-blur" data-reveal>
+        <article class="grid content-start justify-items-start gap-5 rounded-[24px] border border-border bg-card/80 p-8 backdrop-blur" data-reveal>
           <span class="grid size-12 place-items-center rounded-2xl bg-primary text-primary-foreground"><Sparkles className="size-5" /></span>
           <div class="grid gap-2">
             <h2 class="text-2xl font-semibold">For clients</h2>
@@ -35,7 +35,7 @@ const gmailCompose = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIC
           </div>
           <Button size="pill-lg" data-open="project">Start a project <ArrowRight /></Button>
         </article>
-        <article class="grid content-start justify-items-start gap-5 rounded-[2rem] border border-border bg-card/80 p-8 backdrop-blur" data-reveal>
+        <article class="grid content-start justify-items-start gap-5 rounded-[24px] border border-border bg-card/80 p-8 backdrop-blur" data-reveal>
           <span class="grid size-12 place-items-center rounded-2xl bg-primary/15 text-highlight"><Briefcase className="size-5" /></span>
           <div class="grid gap-2">
             <h2 class="text-2xl font-semibold">For employers</h2>
@@ -46,7 +46,7 @@ const gmailCompose = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIC
       </div>
 
       {(site.email || site.location || site.socials.length > 0) && (
-        <div class="grid items-center gap-8 rounded-[2rem] border border-border bg-card/80 p-6 backdrop-blur sm:p-9 md:grid-cols-[1.4fr_1fr]" data-reveal>
+        <div class="grid items-center gap-8 rounded-[24px] border border-border bg-card/80 p-6 backdrop-blur sm:p-9 md:grid-cols-[1.4fr_1fr]" data-reveal>
           {site.email && (
             <div class="grid justify-items-start gap-3.5">
               <Eyebrow>Prefer email?</Eyebrow>

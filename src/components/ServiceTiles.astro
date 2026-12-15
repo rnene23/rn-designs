@@ -13,10 +13,10 @@ const colours = [
   { hex: "#F4F6EE", dark: true },
   { hex: "#0A0B09", dark: false },
 ];
-const tile = "flex flex-col overflow-hidden rounded-[2rem] border border-border bg-card";
+const tile = "flex flex-col overflow-hidden rounded-[24px] border border-border bg-card";
 const visual = "relative border-b border-border bg-[radial-gradient(90%_120%_at_50%_0,color-mix(in_oklab,var(--primary)_14%,transparent),transparent_70%)]";
 ---
-<div class:list={["grid-cols-[7fr_5fr] gap-6", className]}>
+<div class:list={["grid-cols-[7fr_5fr] gap-8", className]}>
   <article class:list={[tile, "row-span-2"]} data-reveal>
     <div class:list={[visual, "p-8"]}><WireframeSlider /></div>
     <div class="grid flex-1 content-start gap-4 p-8">

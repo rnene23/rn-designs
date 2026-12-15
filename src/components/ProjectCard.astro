@@ -7,10 +7,10 @@ const { project } = Astro.props;
 ---
 <a
   href={`/work/${project.slug}`}
-  class="group grid h-full grid-rows-[auto_1fr] gap-5 rounded-[2rem] border border-border bg-card p-6 transition-colors hover:border-brand-400/40"
+  class="group grid h-full grid-rows-[auto_1fr] gap-5 rounded-[24px] border border-border bg-card p-6 transition-colors hover:border-brand-400/40"
   data-category={project.category}
 >
-  <ProjectVisual project={project} class="aspect-[4/3] rounded-[20px] transition-transform duration-500 group-hover:scale-[0.985]" />
+  <ProjectVisual project={project} class="aspect-[4/3] rounded-[14px] transition-transform duration-500 group-hover:scale-[0.985]" />
   <div class="flex items-start justify-between gap-4">
     <div class="grid gap-1.5">
       <p class="text-xs font-medium tracking-wide text-muted-foreground">{project.type}</p>

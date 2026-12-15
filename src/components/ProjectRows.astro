@@ -16,19 +16,19 @@ const rows = [projects.slice(0, half), projects.slice(half)]
     return Array.from({ length: times }, (_, n) => row.map((project) => ({ project, copy: n > 0 }))).flat();
   });
 ---
-<div class:list={["gap-7", className]}>
+<div class:list={["gap-8", className]}>
   {rows.map((row, i) => (
     <div class="rows-view" data-project-row={i % 2 ? "-1" : "1"}>
       <div class="flex w-max will-change-transform">
         {row.map(({ project, copy }) => (
           <a
             href={`/work/${project.slug}`}
-            class="group mr-7 grid w-[360px] shrink-0 content-start gap-3.5 [&_img]:transition-transform [&_img]:duration-500 hover:[&_img]:scale-[1.03]"
+            class="group mr-8 grid w-[360px] shrink-0 content-start gap-3.5 [&_img]:transition-transform [&_img]:duration-500 hover:[&_img]:scale-[1.03]"
             draggable="false"
             aria-hidden={copy ? "true" : undefined}
             tabindex={copy ? -1 : undefined}
           >
-            <ProjectVisual project={project} class="aspect-[4/3] rounded-3xl" />
+            <ProjectVisual project={project} class="aspect-[4/3] rounded-[24px]" />
             <div class="flex items-center justify-between gap-3">
               <div class="min-w-0">
                 <p class="text-[13px] text-muted-foreground">{project.type}</p>

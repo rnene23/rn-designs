@@ -7,7 +7,7 @@ interface Props { project: Project; class?: string; size?: "card" | "hero" }
 const { project, class: className = "", size = "card" } = Astro.props;
 const hero = size === "hero";
 ---
-<div class:list={["relative isolate overflow-hidden bg-[#0d0f0c] ring-1 ring-white/5", !/(^|\s)rounded-/.test(className ?? "") && "rounded-3xl", className]}>
+<div class:list={["relative isolate overflow-hidden bg-[#0d0f0c] ring-1 ring-white/5", !/(^|\s)rounded-/.test(className ?? "") && "rounded-[24px]", className]}>
   {project.cover ? (
     <img src={project.cover} alt={`${project.title} cover`} class="absolute inset-0 size-full object-cover" loading={hero ? "eager" : "lazy"} />
   ) : (

@@ -51,7 +51,7 @@ while (order.length < 6) order = order.concat(images.map((_, i) => i));
   .gallery__track { display: flex; gap: 32px; width: max-content; will-change: transform; }
   .gallery__tile {
     position: relative; flex: none; width: clamp(260px, 30vw, 380px); aspect-ratio: 4 / 3;
-    overflow: hidden; border-radius: 2rem; border: 1px solid var(--border); background: var(--card);
+    overflow: hidden; border-radius: 24px; border: 1px solid var(--border); background: var(--card);
     cursor: inherit; padding: 0;
   }
   .gallery__tile img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
@@ -71,7 +71,7 @@ while (order.length < 6) order = order.concat(images.map((_, i) => i));
   .lightbox::backdrop { background: rgb(0 0 0 / 0.88); }
   .lightbox__frame {
     margin: 0; width: min(1100px, 100%); aspect-ratio: 16 / 10; overflow: hidden;
-    border-radius: 2rem; border: 1px solid rgb(255 255 255 / 0.12); background: var(--card);
+    border-radius: 24px; border: 1px solid rgb(255 255 255 / 0.12); background: var(--card);
     touch-action: none;
   }
   .lightbox__frame img {
