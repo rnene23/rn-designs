@@ -5,9 +5,10 @@ import Backdrop from "@/components/Backdrop.astro";
 import Logo from "@/components/Logo.astro";
 import HeroPortrait from "@/components/HeroPortrait.astro";
 import Eyebrow from "@/components/Eyebrow.astro";
+import ProcessTimeline from "@/components/ProcessTimeline.astro";
 import CtaBand from "@/components/CtaBand.astro";
 import { Button } from "@/components/ui/button";
-import { approach, tools } from "@/data/site";
+import { tools } from "@/data/site";
 import { cachePublic } from "@/lib/content";
 import { getProfile } from "@/lib/profile";
 
@@ -42,21 +43,14 @@ cachePublic(Astro.response.headers);
   </section>
 
   <!-- Approach -->
-  <section class="px-6 py-[72px]">
-    <div class="mx-auto grid max-w-6xl gap-12">
+  <section class="relative isolate overflow-hidden px-6 py-[72px]">
+    <Backdrop variant="soft" x="15%" y="40%" />
+    <div class="relative z-10 mx-auto grid max-w-6xl gap-12">
       <div class="grid gap-4" data-reveal>
         <Eyebrow>My approach</Eyebrow>
         <h2 class="text-4xl font-semibold sm:text-5xl">How I <span class="text-highlight">work.</span></h2>
       </div>
-      <div class="grid gap-8 md:grid-cols-3">
-        {approach.map((a) => (
-          <article class="grid gap-4 rounded-[24px] border border-border bg-card p-7" data-reveal>
-            <span class="font-heading text-sm font-semibold text-highlight">{a.step}</span>
-            <h3 class="text-2xl font-semibold">{a.title}</h3>
-            <p class="text-sm leading-relaxed text-muted-foreground">{a.body}</p>
-          </article>
-        ))}
-      </div>
+      <ProcessTimeline />
     </div>
   </section>
 

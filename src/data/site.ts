@@ -54,11 +54,21 @@ export const services = [
   },
 ];
 
-export const approach = [
-  { step: "01", title: "Discover", body: "Learn who the users are, what problem they have and what success looks like." },
-  { step: "02", title: "Design", body: "Sketch, prototype and test with real users, then refine." },
-  { step: "03", title: "Deliver", body: "Hand over finished designs or a live site, then improve it based on feedback." },
-];
+// `from` and `to` are the steps each service covers (1 = Discover, 5 = Deliver).
+export const approach = {
+  steps: [
+    { title: "Discover", body: "Learn about your users and your goals." },
+    { title: "Plan", body: "Map out the content and user flows." },
+    { title: "Design", body: "Go from wireframes to finished screens." },
+    { title: "Develop", body: "Build it as a responsive website." },
+    { title: "Deliver", body: "Launch it, or hand it over ready to use." },
+  ],
+  services: [
+    { icon: "layout", title: "UX/UI Design", body: "User research, Wireframes & prototypes, Design systems", from: 1, to: 3, row: 1 },
+    { icon: "palette", title: "Brand & Graphic Design", body: "Logo & identity, Brand guidelines, Marketing visuals", from: 2, to: 3, row: 2 },
+    { icon: "code", title: "Front-end Development", body: "Responsive builds, Performance & SEO basics, Hand-off ready code", from: 4, to: 5, row: 1 },
+  ],
+} as const;
 
 export const tools = {
   design: {

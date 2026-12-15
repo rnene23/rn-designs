@@ -1,0 +1,57 @@
+---
+// About "How I work": the steps on a line, with each service under the steps it
+// covers. Below 1024px the line runs down the page and the services stack.
+import { CodeXml, LayoutDashboard, Palette } from "lucide-react";
+import { approach } from "@/data/site";
+const icons = { layout: LayoutDashboard, palette: Palette, code: CodeXml };
+---
+<div class="process">
+  <ol class="process__steps" data-reveal>
+    {approach.steps.map((step, i) => (
+      <li style={`--from:${100 - i * 18}%;--to:${82 - i * 18}%`}>
+        <h3>{step.title}</h3>
+        <p>{step.body}</p>
+      </li>
+    ))}
+  </ol>
+  <div class="process__services" data-reveal>
+    {approach.services.map(({ icon, title, body, from, to, row }) => {
+      const Icon = icons[icon];
+      return (
+        <article style={`--span:${from} / ${to + 1};--row:${row}`}>
+          <span class="process__icon"><Icon className="size-[26px]" /></span>
+          <div>
+            <h3>{title}</h3>
+            <p>{body}</p>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</div>
+
+<style>
+  .process { display: grid; gap: 44px; }
+  .process__steps { display: grid; margin: 0; padding: 0; list-style: none; }
+  .process__steps li { position: relative; display: grid; gap: 8px; align-content: start; padding: 0 0 32px 40px; }
+  .process__steps li::before { content: ""; position: absolute; left: 0; top: 7px; width: 17px; height: 17px; border-radius: 99px; background: var(--primary); }
+  .process__steps li::after { content: ""; position: absolute; left: 8px; top: 34px; bottom: 3px; width: 1px; background: color-mix(in oklab, var(--primary) var(--from), var(--border)); }
+  .process__steps li:last-child { padding-bottom: 0; }
+  .process__steps li:last-child::after { display: none; }
+  .process__steps h3 { font-size: 24px; line-height: 1.3; font-weight: 600; }
+  .process__steps p { font-size: 15px; line-height: 1.65; color: var(--muted-foreground); }
+  .process__services { display: grid; gap: 32px; }
+  .process__services article { display: flex; align-items: center; gap: 20px; padding: 20px 24px; border: 1px solid var(--border); border-radius: 24px; background: var(--card); }
+  .process__icon { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 99px; background: color-mix(in oklab, var(--primary) 15%, transparent); color: var(--highlight); }
+  .process__services h3 { font-size: 19px; line-height: 1.2; font-weight: 600; }
+  .process__services p { margin-top: 5px; font-size: 14px; line-height: 1.5; color: var(--muted-foreground); }
+  @media (min-width: 64rem) {
+    .process__steps, .process__services { grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 32px; }
+    .process__steps li { gap: 10px; padding: 38px 0 0; }
+    .process__steps li::before { top: 0; }
+    .process__steps li::after, .process__steps li:last-child::after { display: block; left: 29px; right: -20px; top: 8px; bottom: auto; width: auto; height: 1px; background: linear-gradient(to right, color-mix(in oklab, var(--primary) var(--from), var(--border)), color-mix(in oklab, var(--primary) var(--to), var(--border))); }
+    .process__steps li:last-child::after { right: 0; background: linear-gradient(to right, color-mix(in oklab, var(--primary) var(--from), var(--border)), transparent); }
+    .process__steps h3 { font-size: 26px; line-height: 1.2; }
+    .process__services article { grid-column: var(--span); grid-row: var(--row); }
+  }
+</style>
