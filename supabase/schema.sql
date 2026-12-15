@@ -1,4 +1,4 @@
--- RN Designs — database schema
+-- RN Creative — database schema
 -- Run once in Supabase → SQL Editor. Safe to re-run.
 
 -- ---------- Admins ----------

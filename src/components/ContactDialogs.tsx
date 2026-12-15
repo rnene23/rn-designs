@@ -47,6 +47,7 @@ export default function ContactDialogs({ email, projectTypes }: Props) {
       if (which === "project" || which === "resume") {
         e.preventDefault()
         setSent(null)
+        setError("")
         setOpen(which)
       }
     }
@@ -60,7 +61,11 @@ export default function ContactDialogs({ email, projectTypes }: Props) {
   const submit = (which: Which) => async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
-    if (f.get("website")) return setSent(which) // honeypot: bots fill hidden fields
+    // Honeypot: bots fill hidden fields. Never claim success here: if a browser
+    // or password manager filled it, a real visitor must know it wasn't sent.
+    if (f.get("hp_check")) {
+      return setError(email ? `Your message couldn't be sent. Please email me directly at ${email}.` : "Your message couldn't be sent. Please try again.")
+    }
     const str = (k: string) => (String(f.get(k) ?? "").trim() || null)
     const row = {
       kind: which,
@@ -88,7 +93,8 @@ export default function ContactDialogs({ email, projectTypes }: Props) {
   }
 
   const Honeypot = () => (
-    <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true"
+    <input type="text" name="hp_check" tabIndex={-1} autoComplete="off" aria-hidden="true"
+      data-1p-ignore data-bwignore data-lpignore="true" data-form-type="other"
       className="absolute -left-[9999px] size-px opacity-0" />
   )
   const ErrorLine = () => error ? <p role="alert" className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p> : null

@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
-@import "@fontsource-variable/montserrat";
+@import "@fontsource-variable/google-sans-flex";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -21,10 +21,10 @@
     /* Every transition-* utility defaults to a soft 300ms ease */
     --default-transition-duration: 300ms;
     --default-transition-timing-function: cubic-bezier(.4, 0, .2, 1);
-    --font-heading: 'Montserrat Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-heading: 'Google Sans Flex Variable', ui-sans-serif, system-ui, sans-serif;
     --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
-    /* RN Designs brand scale (matches logo · #CAF402) */
+    /* RN Creative brand scale (matches logo · #CAF402) */
     --color-brand-50: #fbffe4;
     --color-brand-100: #f4ffc4;
     --color-brand-200: #e9ff90;
@@ -177,8 +177,9 @@
     @apply bg-background text-foreground antialiased;
   }
   h1, h2, h3, h4 {
-    @apply font-heading tracking-tight;
+    @apply font-heading;
   }
+  h1, h2 { letter-spacing: -0.01em; }
   button:not(:disabled), [role="button"]:not(:disabled) {
     cursor: pointer;
   }

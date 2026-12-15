@@ -1,16 +1,17 @@
 ---
-// Cut-out portrait over a soft lime glow. `variant="hero"` (Home) adds the
-// floating skill labels and sits slightly right of centre; `variant="about"`
-// is centred with no labels. Photos are managed in Admin → Profile.
+// Cut-out portrait over a soft lime glow. `variant="hero"` (Home) has two
+// rings of labels circling behind the photo in opposite directions, and sits
+// slightly right of centre; phones show the rings only.
+// `variant="about"` is centred with no labels. Photos: Admin → Profile.
 import { getProfile } from "@/lib/profile";
 interface Props { variant?: "hero" | "about"; photo?: string }
 const { variant = "hero", photo } = Astro.props;
 const site = await getProfile(Astro.locals);
 const isHero = variant === "hero";
-const labels = [
-  { text: "UX/UI Design", pos: "left-[9%] top-[22%]", delay: "0s" },
-  { text: "Front-end Dev", pos: "right-[-7%] top-[40%]", delay: "-2s" },
-  { text: "Branding", pos: "left-[14%] bottom-[14%]", delay: "-4s" },
+// seconds = time for one full turn
+const rings = [
+  { name: "outer", seconds: 48, labels: ["Discover", "UX/UI Design", "Plan", "Product Design", "Design", "Graphic Design", "Develop", "Front-end", "Deliver"] },
+  { name: "inner", seconds: 36, labels: ["Discover", "Plan", "Design", "Develop", "Deliver"] },
 ];
 ---
 <div class:list={["portrait relative mx-auto aspect-[9/10] w-full max-w-md", isHero ? "portrait--hero lg:max-w-none" : "portrait--about"]}>
@@ -23,14 +24,18 @@ const labels = [
       decoding="async"
     />
   </div>
-  {isHero && labels.map((l) => (
-    <span
-      class:list={["portrait__label absolute flex items-center gap-2 rounded-full border border-border bg-card/90 px-3.5 py-2 text-[13px] font-medium backdrop-blur", l.pos]}
-      style={`animation-delay:${l.delay}`}
-    >
-      <i class="size-2 rounded-full bg-primary"></i>{l.text}
-    </span>
-  ))}
+  {isHero && (
+    <div class="orbit" aria-hidden="true">
+      {rings.map(({ name, seconds, labels }) => labels.map((text, i) => (
+        <span
+          class={`orbit__label orbit__label--${name} flex items-center gap-2 rounded-full border border-border bg-card/90 px-3.5 py-2 text-[13px] font-medium`}
+          style={`animation-duration:${seconds}s;animation-delay:${(-seconds * i / labels.length).toFixed(2)}s`}
+        >
+          <i class="size-2 rounded-full bg-primary"></i>{text}
+        </span>
+      )))}
+    </div>
+  )}
 </div>
 
 <style>
@@ -51,7 +56,37 @@ const labels = [
   }
   .portrait--hero .portrait__photo img { translate: -42% 0; /* nudged right of centre */ }
   .portrait--about .portrait__photo img { translate: -40% 0; /* nudged right of centre */ }
-  .portrait__label { animation: portrait-float 6s ease-in-out infinite alternate; }
-  @keyframes portrait-float { to { translate: 0 -10px; } }
-  @media (prefers-reduced-motion: reduce) { .portrait__label { animation: none; } }
+  /* stays solid in front of the rings, then fades */
+  .portrait--hero .portrait__photo {
+    z-index: 2;
+    -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent);
+    mask-image: linear-gradient(to bottom, #000 88%, transparent);
+  }
+  .orbit { position: absolute; z-index: 1; inset: 0; container-type: inline-size; pointer-events: none; }
+  /* --r is the ring's radius; the second rotate keeps the text upright */
+  .orbit__label {
+    --r: 54cqw;
+    position: absolute; left: 50%; top: 36%; translate: -50% -50%; white-space: nowrap;
+    animation: orbit 48s linear infinite;
+  }
+  .orbit__label--inner { --r: 28cqw; animation-direction: reverse; }
+  @keyframes orbit {
+    from { transform: rotate(0deg) translateX(var(--r)) rotate(0deg); }
+    to { transform: rotate(360deg) translateX(var(--r)) rotate(-360deg); }
+  }
+  @media (min-width: 640px) and (max-width: 1279px) {
+    .orbit__label { font-size: 12px; padding: 6px 11px; }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    /* stacked layout: room for the outer ring below the buttons */
+    .portrait--hero { margin-top: 48px; }
+    .orbit__label--outer { --r: 56cqw; }
+  }
+  @media (max-width: 639px) {
+    .portrait--hero { aspect-ratio: auto; height: 350px; }
+    .portrait--hero .portrait__photo { display: none; }
+    .orbit__label { --r: 150px; top: 50%; font-size: 10px; padding: 4px 7px; gap: 4px; }
+    .orbit__label--inner { --r: 60px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .orbit__label { animation-play-state: paused; } }
 </style>

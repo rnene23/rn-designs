@@ -200,7 +200,7 @@ export default function ProjectEditor({ project, images }: Props) {
                     if (!slugTouched) set("slug", slugify(e.target.value))
                   }} />
               </Field>
-              <Field label="URL slug" htmlFor="slug" hint={`rndesigns.co/work/${data.slug || "your-project"}`}>
+              <Field label="URL slug" htmlFor="slug" hint={`/work/${data.slug || "your-project"}`}>
                 <Input id="slug" className={field} value={data.slug}
                   onChange={(e) => { setSlugTouched(true); set("slug", slugify(e.target.value)) }} />
               </Field>

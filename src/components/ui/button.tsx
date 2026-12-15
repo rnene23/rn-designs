@@ -31,7 +31,7 @@ const buttonVariants = cva(
         "icon-sm":
           "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
         "icon-lg": "size-9",
-        // RN Designs pill sizes
+        // RN Creative pill sizes
         pill: "h-10 gap-2 rounded-full px-5 text-sm font-semibold [&_svg:not([class*='size-'])]:size-4",
         "pill-lg": "h-12 gap-2 rounded-full px-6 text-[15px] font-semibold [&_svg:not([class*='size-'])]:size-4",
         "icon-pill": "size-10 rounded-full",

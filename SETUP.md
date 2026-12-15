@@ -1,4 +1,4 @@
-# RN Designs: setting up the admin portal
+# RN Creative: setting up the admin portal
 
 The site runs without any setup and shows placeholder projects. To manage real projects, images and messages at `/admin`, connect a free Supabase project once. It takes about 10 minutes.
 

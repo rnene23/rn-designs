@@ -1,5 +1,5 @@
 ---
-import { ArrowRight, ArrowUpRight, Code2, LayoutTemplate, PenTool, Check } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import Layout from "@/layouts/main.astro";
 import Backdrop from "@/components/Backdrop.astro";
 import Eyebrow from "@/components/Eyebrow.astro";
@@ -11,7 +11,22 @@ import { services } from "@/data/site";
 import { getProfile } from "@/lib/profile";
 import { cachePublic, getProjects } from "@/lib/content";
 
-const icons = { layout: LayoutTemplate, pen: PenTool, code: Code2 } as const;
+// Service icons (Tabler, MIT), drawn at 40px with a 2.5px stroke.
+const icons = {
+  layout: [
+    "M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1",
+    "M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1",
+    "M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1",
+    "M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1",
+  ],
+  palette: [
+    "M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25",
+    "M7.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0",
+    "M11.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0",
+    "M15.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0",
+  ],
+  code: ["M7 8l-4 4l4 4", "M17 8l4 4l-4 4", "M14 4l-4 16"],
+};
 const projects = await getProjects(Astro.locals.supabase);
 const site = await getProfile(Astro.locals);
 // Projects arrive in the admin's drag order. Starred (featured) projects are
@@ -26,13 +41,13 @@ cachePublic(Astro.response.headers);
     <Backdrop x="72%" y="48%" />
     <div class="relative z-10 mx-auto grid max-w-6xl items-center gap-14 px-6 lg:grid-cols-[1.05fr_1fr]">
       <div class="grid justify-items-start gap-7">
-        <Eyebrow>Product design · Front-end</Eyebrow>
         <h1 class="text-[clamp(2.75rem,6.4vw,5rem)] leading-[1.02] font-bold">
           Designing <span class="text-highlight">digital experiences</span> that work.
         </h1>
         <p class="max-w-lg text-lg text-muted-foreground">
-          I'm {site.owner}, a UX/UI designer and front-end developer. I design user-centered interfaces
-          and build them as fast, clean websites.
+          I'm {site.owner}, a UX/UI Designer passionate about creating user-centered digital experiences.
+          I'm currently exploring front-end development through vibe coding, expanding my capabilities to deliver
+          digital products from design to development.
         </p>
         <div class="flex flex-wrap gap-3">
           <Button size="pill-lg" data-open="project">Start a project <ArrowRight /></Button>
@@ -81,10 +96,14 @@ cachePublic(Astro.response.headers);
       </div>
       <div class="grid gap-8 md:grid-cols-3">
         {services.map((s) => {
-          const Icon = icons[s.icon as keyof typeof icons];
+          const icon = icons[s.icon as keyof typeof icons];
           return (
             <article class="grid content-start gap-5 rounded-[2rem] border border-border bg-card p-7" data-reveal>
-              <span class="grid size-12 place-items-center rounded-2xl bg-primary/15 text-highlight"><Icon className="size-5" /></span>
+              <span class="grid size-20 place-items-center rounded-full bg-primary/15 text-highlight">
+                <svg class="size-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  {icon.map((d) => <path d={d} />)}
+                </svg>
+              </span>
               <h3 class="text-xl font-semibold">{s.title}</h3>
               <p class="text-sm leading-relaxed text-muted-foreground">{s.body}</p>
               <ul class="grid gap-2 text-sm">

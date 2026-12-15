@@ -1,6 +1,6 @@
-# RN Designs
+# RN Creative
 
-Portfolio site and admin portal for RN Designs (Randy Nene, UX/UI designer and front-end developer).
+Portfolio site and admin portal for RN Creative (Randy Nene, UX/UI designer and front-end developer).
 
 - **Public site:** Home, Work, case studies, About and Contact.
 - **Admin portal** at `/admin`: manage projects and images, and read messages from the contact forms.

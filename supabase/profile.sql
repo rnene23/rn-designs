@@ -1,4 +1,4 @@
--- RN Designs: Profile (photos + personal details) and project-order fix.
+-- RN Creative: Profile (photos + personal details) and project-order fix.
 -- Paste this whole file into Supabase → SQL Editor → Run. Safe to run more than once.
 
 -- ---------- Profile: one row holding your personal details ----------

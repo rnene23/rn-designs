@@ -4,7 +4,7 @@
 // defaults used before the profile table exists.
 
 export const site = {
-  name: "RN Designs",
+  name: "RN Creative",
   owner: "Randy Nene",
   role: "UX/UI Designer & Front-end Developer",
   email: "randy23nene@gmail.com",
@@ -12,7 +12,7 @@ export const site = {
   available: true,
   availability: "Available for freelance projects & full-time roles",
   description:
-    "RN Designs is the portfolio of Randy Nene, a UX/UI designer and front-end developer who designs interfaces and brands and builds fast websites.",
+    "RN Creative is the portfolio of Randy Nene, a UX/UI designer and front-end developer who designs interfaces and brands and builds fast websites.",
   // Placeholder links: replace "#" with your real profile URLs.
   socials: [
     { label: "LinkedIn", href: "#" },
@@ -41,7 +41,7 @@ export const services = [
     points: ["User research", "Wireframes & prototypes", "Design systems"],
   },
   {
-    icon: "pen",
+    icon: "palette",
     title: "Brand & Graphic Design",
     body: "Logos, identities and visual assets that give a brand a clear, consistent voice.",
     points: ["Logo & identity", "Brand guidelines", "Marketing visuals"],
