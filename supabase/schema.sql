@@ -23,7 +23,7 @@ create table if not exists public.projects (
   title text not null,
   tagline text not null default '',
   summary text not null default '',
-  category text not null default 'UX/UI' check (category in ('UX/UI', 'Graphic Design', 'Branding')),
+  category text not null default 'UX/UI' check (category in ('UX/UI', 'Graphic Design', 'Branding', 'Web Development')),
   type text not null default '',
   year text not null default '',
   role text[] not null default '{}',

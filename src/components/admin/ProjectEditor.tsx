@@ -28,6 +28,7 @@ import {
 import ImageManager, { type ImageRow } from "./ImageManager"
 import { BUCKET, supabaseBrowser } from "@/lib/supabase"
 import { slugify } from "@/lib/format"
+import { categories } from "@/data/projects"
 import type { ProjectRow } from "@/lib/content"
 
 type Editable = Omit<ProjectRow, "id" | "created_at" | "updated_at" | "project_images">
@@ -218,7 +219,7 @@ export default function ProjectEditor({ project, images }: Props) {
                 <Select value={data.category} onValueChange={(v) => set("category", v as Editable["category"])}>
                   <SelectTrigger id="category" className={`w-full ${field} data-[size=default]:h-11`}><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    {["UX/UI", "Graphic Design", "Branding"].map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                    {categories.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </Field>

@@ -28,7 +28,7 @@ export const defaultBio =
 
 export const nav = [
   { label: "Home", href: "/" },
-  { label: "Work", href: "/work" },
+  { label: "My projects", href: "/work" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];

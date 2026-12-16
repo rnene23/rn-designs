@@ -1,7 +1,7 @@
 // Sample projects, shown only when Supabase is not connected (local dev).
 // The Project type is the shape the whole site uses.
 
-export type Category = "UX/UI" | "Graphic Design" | "Branding";
+export type Category = "UX/UI" | "Graphic Design" | "Branding" | "Web Development";
 
 export interface Project {
   slug: string;
@@ -119,7 +119,13 @@ export const projects: Project[] = [
   },
 ];
 
-export const categories = ["All", "UX/UI", "Graphic Design", "Branding"] as const;
+// The database stores these values; `label` is what the Work page tabs show.
+export const categories: { value: Category; label: string }[] = [
+  { value: "UX/UI", label: "UX/UI Design" },
+  { value: "Graphic Design", label: "Graphic Design" },
+  { value: "Branding", label: "Branding" },
+  { value: "Web Development", label: "Web Development" },
+];
 
 export const featuredProjects = projects.filter((p) => p.featured);
 export const getProject = (slug: string) => projects.find((p) => p.slug === slug);

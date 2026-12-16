@@ -6,6 +6,7 @@
 // fades that edge only, for a glow set on the other edge (y="100%" or "0%").
 // `rings="phone"` shows the circles on phones only (on larger screens the
 // Home portrait draws its own).
+// The glow and grid follow the mouse inside the parent section, then drift back.
 interface Props { variant?: "full" | "soft"; x?: string; y?: string; fade?: boolean | "top" | "bottom"; rings?: boolean | "phone" }
 const { variant = "full", x = "70%", y = "45%", fade = true, rings = true } = Astro.props;
 const full = variant === "full";
@@ -31,3 +32,67 @@ const tiles = [
   ))}
   <div class="backdrop__vignette"></div>
 </div>
+
+<script>
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+  document.querySelectorAll<HTMLElement>("[data-backdrop]").forEach((backdrop) => {
+    const section = backdrop.parentElement;
+    const glow = backdrop.querySelector<HTMLElement>(".backdrop__glow");
+    if (!section || !glow) return;
+    let at = { x: 0, y: 0 };
+    let to = { x: 0, y: 0 };
+    let following = false; // false = resting, or on the way back
+    let frame = 0;
+    let before = 0;
+
+    const place = () => {
+      backdrop.style.setProperty("--fx", `${at.x}px`);
+      backdrop.style.setProperty("--fy", `${at.y}px`);
+    };
+    const clear = () => {
+      backdrop.style.removeProperty("--fx");
+      backdrop.style.removeProperty("--fy");
+    };
+    // Where the glow sits without the mouse, in px.
+    const rest = () => {
+      clear();
+      const { left, top } = getComputedStyle(glow);
+      return { x: parseFloat(left), y: parseFloat(top) };
+    };
+    const step = (now: number) => {
+      const ease = 1 - Math.exp(-Math.min((now - before) / 1000, 0.05) * 6);
+      before = now;
+      at.x += (to.x - at.x) * ease;
+      at.y += (to.y - at.y) * ease;
+      place();
+      if (Math.hypot(to.x - at.x, to.y - at.y) > 0.5) {
+        frame = requestAnimationFrame(step);
+        return;
+      }
+      frame = 0;
+      if (!following) clear();
+    };
+    const start = () => {
+      if (frame) return;
+      before = performance.now();
+      frame = requestAnimationFrame(step);
+    };
+
+    section.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch" || still.matches) return;
+      if (!following && !frame) at = rest();
+      following = true;
+      const box = backdrop.getBoundingClientRect();
+      to = { x: e.clientX - box.left, y: e.clientY - box.top };
+      start();
+    });
+    section.addEventListener("pointerleave", () => {
+      if (!following) return;
+      following = false;
+      to = rest();
+      place();
+      start();
+    });
+  });
+</script>

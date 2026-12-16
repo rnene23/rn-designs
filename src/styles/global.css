@@ -221,8 +221,9 @@
   -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
 }
+/* --fx and --fy are set while the glow follows the mouse (see Backdrop.astro). */
 .backdrop__glow {
-  position: absolute; left: var(--gx, 70%); top: var(--gy, 45%);
+  position: absolute; left: var(--fx, var(--gx, 70%)); top: var(--fy, var(--gy, 45%));
   width: min(70rem, 140vw); aspect-ratio: 1; translate: -50% -50%; border-radius: 9999px;
   background: radial-gradient(closest-side, var(--glow), transparent 72%);
   animation: glow-drift 18s ease-in-out infinite alternate;
@@ -233,8 +234,8 @@
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 56px 56px;
-  -webkit-mask-image: radial-gradient(ellipse 70% 70% at var(--gx, 70%) var(--gy, 45%), #000 25%, transparent 80%);
-  mask-image: radial-gradient(ellipse 70% 70% at var(--gx, 70%) var(--gy, 45%), #000 25%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 70% at var(--fx, var(--gx, 70%)) var(--fy, var(--gy, 45%)), #000 25%, transparent 80%);
+  mask-image: radial-gradient(ellipse 70% 70% at var(--fx, var(--gx, 70%)) var(--fy, var(--gy, 45%)), #000 25%, transparent 80%);
 }
 .backdrop__rings {
   position: absolute; left: var(--gx, 70%); top: var(--gy, 45%);

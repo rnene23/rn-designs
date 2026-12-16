@@ -1,7 +1,6 @@
 ---
 import Layout from "@/layouts/main.astro";
 import Backdrop from "@/components/Backdrop.astro";
-import Eyebrow from "@/components/Eyebrow.astro";
 import ProjectCard from "@/components/ProjectCard.astro";
 import CtaBand from "@/components/CtaBand.astro";
 import { categories } from "@/data/projects";
@@ -15,20 +14,20 @@ const rowMark = (i: number) => ({
   "data-md": n % 2 === 1 && i === n - 1 ? "center" : undefined,
   "data-lg": n % 3 === 1 && i === n - 1 ? "one" : n % 3 === 2 && i === n - 2 ? "two" : undefined,
 });
-const counts = Object.fromEntries(
-  categories.map((c) => [c, c === "All" ? projects.length : projects.filter((p) => p.category === c).length]),
-);
+const tabs = [
+  { value: "All", label: "All", count: n },
+  ...categories.map((c) => ({ ...c, count: projects.filter((p) => p.category === c.value).length })),
+];
 ---
-<Layout title="Work" description="Selected UX/UI, graphic design and branding projects by RN Creative.">
+<Layout title="My projects" description="Explore my UX/UI, graphic design and branding projects and how each one came together.">
   <section class="relative isolate overflow-hidden pt-[182px] pb-[88px]">
     <Backdrop x="50%" y="0%" fade="bottom" />
     <div class="relative z-10 mx-auto grid max-w-6xl justify-items-center gap-6 px-6 text-center">
-      <Eyebrow>Portfolio</Eyebrow>
       <h1 class="max-w-3xl text-[clamp(2.5rem,5.5vw,4.25rem)] leading-[1.05] font-bold">
-        Selected work that <span class="text-highlight">makes an impact.</span>
+        Design that solves <span class="whitespace-nowrap text-highlight">real problems</span>
       </h1>
       <p class="max-w-xl text-lg text-muted-foreground">
-        UX/UI, graphic design and branding projects, each with the problem, the process and the result.
+        Explore my UX/UI, graphic design and branding projects and how each one came together.
       </p>
     </div>
   </section>
@@ -36,14 +35,14 @@ const counts = Object.fromEntries(
   <section class="px-6 pb-[72px]">
     <div class="mx-auto grid max-w-6xl gap-10">
       <div class="flex flex-wrap justify-center gap-2" role="toolbar" aria-label="Filter projects">
-        {categories.map((c, i) => (
+        {tabs.map((tab, i) => (
           <button
             type="button"
-            data-filter={c}
+            data-filter={tab.value}
             aria-pressed={i === 0 ? "true" : "false"}
             class="inline-flex h-10 items-center gap-2 rounded-full border border-border px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-transparent aria-pressed:bg-primary aria-pressed:text-primary-foreground"
           >
-            {c}<span class="text-xs opacity-60">{counts[c]}</span>
+            {tab.label}<span class="text-xs opacity-60">{tab.count}</span>
           </button>
         ))}
       </div>
