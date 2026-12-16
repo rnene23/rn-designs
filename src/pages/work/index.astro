@@ -1,6 +1,7 @@
 ---
 import Layout from "@/layouts/main.astro";
 import Backdrop from "@/components/Backdrop.astro";
+import Eyebrow from "@/components/Eyebrow.astro";
 import ProjectCard from "@/components/ProjectCard.astro";
 import CtaBand from "@/components/CtaBand.astro";
 import { categories } from "@/data/projects";
@@ -23,6 +24,7 @@ const tabs = [
   <section class="relative isolate overflow-hidden pt-[182px] pb-[88px]">
     <Backdrop x="50%" y="0%" fade="bottom" />
     <div class="relative z-10 mx-auto grid max-w-6xl justify-items-center gap-6 px-6 text-center">
+      <Eyebrow>My projects</Eyebrow>
       <h1 class="max-w-3xl text-[clamp(2.5rem,5.5vw,4.25rem)] leading-[1.05] font-bold">
         Design that solves <span class="whitespace-nowrap text-highlight">real problems</span>
       </h1>
