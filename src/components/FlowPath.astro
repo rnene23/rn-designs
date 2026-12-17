@@ -1,0 +1,92 @@
+---
+// Home "From idea to live website": the five steps on a wave that draws itself when it
+// scrolls into view, with a glowing dot travelling along it. Below 1024px the wave is
+// hidden and each step shows its icon. The steps come from approach in data/site.ts.
+import { CodeXml, Map, PenTool, Rocket, Search } from "lucide-react";
+import { approach } from "@/data/site";
+
+const stepIcons = [Search, Map, PenTool, CodeXml, Rocket];
+const xs = [100, 300, 500, 700, 900];
+const ys = [150, 70, 150, 70, 150];
+let wave = "M0 110C40 110 60 150 100 150";
+for (let i = 1; i < xs.length; i++) wave += `C${xs[i - 1] + 100} ${ys[i - 1]} ${xs[i] - 100} ${ys[i]} ${xs[i]} ${ys[i]}`;
+wave += "C940 150 960 110 1000 110";
+const pad = (i: number) => String(i + 1).padStart(2, "0");
+---
+<div class="flow" data-flow>
+  <div class="flow__wave" aria-hidden="true">
+    <svg viewBox="0 0 1000 220" preserveAspectRatio="none">
+      <path d={wave} stroke="currentColor" stroke-opacity=".14" stroke-width="2" fill="none" vector-effect="non-scaling-stroke" />
+      <path class="flow__draw" d={wave} stroke="#caf402" stroke-width="2.5" fill="none" vector-effect="non-scaling-stroke" pathLength="1" />
+      <circle class="flow__dot" r="6" fill="#caf402"><animateMotion dur="7s" repeatCount="indefinite" path={wave} /></circle>
+    </svg>
+    {stepIcons.map((Icon, i) => (
+      <span class="flow__node" style={`left:${xs[i] / 10}%;top:${ys[i] / 2.2}%;--i:${i}`}>
+        <span class="flow__chip flow__chip--big"><Icon className="size-7" /></span>
+      </span>
+    ))}
+  </div>
+  <ol class="flow__steps">
+    {approach.steps.map((step, i) => {
+      const Icon = stepIcons[i];
+      return (
+        <li>
+          <span class="flow__chip flow__chip--small" aria-hidden="true"><Icon className="size-5" /></span>
+          <small>{pad(i)}</small>
+          <h3>{step.title}</h3>
+          <p>{step.body}</p>
+        </li>
+      );
+    })}
+  </ol>
+</div>
+
+<style>
+  .flow { display: grid; gap: 22px; min-width: 0; }
+  .flow__wave { position: relative; height: 220px; color: var(--foreground); }
+  .flow__wave > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .flow__draw { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.2s cubic-bezier(.4, 0, .2, 1); }
+  .flow__dot { filter: drop-shadow(0 0 8px #caf402); opacity: 0; transition: opacity .6s 1.6s; }
+  .flow__node {
+    position: absolute; translate: -50% -50%; scale: .6; opacity: 0;
+    transition: scale .5s cubic-bezier(.3, 1.6, .5, 1), opacity .4s; transition-delay: calc(250ms + var(--i) * 420ms);
+  }
+  .flow.is-on .flow__draw { stroke-dashoffset: 0; }
+  .flow.is-on .flow__dot { opacity: 1; }
+  .flow.is-on .flow__node { scale: 1; opacity: 1; }
+  .flow__chip {
+    display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 99px;
+    background: color-mix(in oklab, var(--primary) 15%, transparent); color: var(--highlight);
+  }
+  .flow__chip--big {
+    width: 64px; height: 64px; background: var(--card); border: 2px solid var(--primary);
+    box-shadow: 0 0 0 6px var(--background), 0 0 26px color-mix(in oklab, var(--primary) 45%, transparent);
+  }
+  .flow__chip--small { display: none; }
+  /* no column gap, so each step's centre lines up with its icon on the wave */
+  .flow__steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0; list-style: none; text-align: center; }
+  .flow__steps small { font: 700 16px Inter, sans-serif; letter-spacing: .14em; color: var(--highlight); }
+  .flow__steps h3 { margin: 6px 0; font-size: 24px; font-weight: 600; }
+  .flow__steps p { max-width: 180px; margin: 0 auto; font-size: 14px; line-height: 1.6; color: var(--muted-foreground); text-wrap: balance; }
+  @media (max-width: 1023px) {
+    .flow__wave { display: none; }
+    .flow__chip--small { display: grid; margin: 0 auto 12px; }
+    .flow__steps { grid-template-columns: 1fr 1fr; row-gap: 32px; column-gap: 16px; }
+  }
+  @media (max-width: 639px) { .flow__steps { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) {
+    .flow__draw, .flow__node, .flow__dot { transition: none; }
+    .flow__dot { display: none; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-flow]").forEach((el) => {
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      el.classList.add("is-on");
+      io.disconnect();
+    }, { threshold: 0.3 });
+    io.observe(el);
+  });
+</script>

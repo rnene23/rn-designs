@@ -2,13 +2,18 @@
 // Closing call to action: a clean card with a lime top edge, a live
 // availability dot and a soft spotlight that follows the cursor and reveals
 // a fine grid. Without a cursor (touch) the spotlight rests near the top.
+// With photo (Home), the text sits on the left and the photo steps out of the
+// card's top on the right (from 1024px wide).
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+interface Props { photo?: string }
+const { photo } = Astro.props;
 ---
-<section class="px-4 pt-[72px] pb-[120px]">
-  <div class="cta relative isolate mx-auto max-w-6xl overflow-hidden rounded-[28px] border border-border bg-card px-6 py-20 text-center sm:px-12" data-reveal data-cta-spot>
+<section class:list={["px-4 pt-[72px] pb-[120px]", photo && "lg:pt-[150px]"]}>
+  <div class="relative mx-auto max-w-6xl" data-reveal>
+  <div class:list={["cta relative isolate overflow-hidden rounded-[28px] border border-border bg-card px-6 py-20 sm:px-12", photo ? "cta--photo" : "text-center"]} data-cta-spot>
     <span class="cta__edge" aria-hidden="true"></span>
-    <div class="relative z-10 mx-auto grid max-w-2xl justify-items-center gap-6">
+    <div class:list={["relative z-10 grid max-w-2xl gap-6", photo ? "justify-items-start" : "mx-auto justify-items-center"]}>
       <span class="inline-flex items-center gap-2.5 rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground">
         <span class="cta__dot" aria-hidden="true"></span>Available for new projects
       </span>
@@ -18,11 +23,13 @@ import { Button } from "@/components/ui/button";
       <p class="text-lg text-muted-foreground">
         I'm open to freelance projects, collaborations and full-time roles. Tell me what you need and I'll reply by email.
       </p>
-      <div class="flex flex-wrap justify-center gap-3">
+      <div class:list={["flex flex-wrap gap-3", !photo && "justify-center"]}>
         <Button size="pill-lg" data-open="project">Start a project <ArrowRight /></Button>
         <Button size="pill-lg" variant="outline" data-open="resume">Request my resume</Button>
       </div>
     </div>
+  </div>
+  {photo && <img class="cta__photo" src={photo} alt="" loading="lazy" decoding="async" />}
   </div>
 </section>
 
@@ -48,6 +55,14 @@ import { Button } from "@/components/ui/button";
     -webkit-mask-image: radial-gradient(320px circle at var(--mx, 50%) var(--my, 30%), #000, transparent 75%);
     mask-image: radial-gradient(320px circle at var(--mx, 50%) var(--my, 30%), #000, transparent 75%);
   }
+  /* Photo stepping out of the card (Home). */
+  .cta__photo {
+    position: absolute; right: -1%; bottom: 0; z-index: 20; height: 138%; width: auto; pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent);
+    mask-image: linear-gradient(to bottom, #000 86%, transparent);
+  }
+  @media (min-width: 1024px) { .cta--photo { padding-left: 56px; padding-right: 400px; } .cta--photo > .relative { max-width: 560px; } }
+  @media (max-width: 1023px) { .cta__photo { display: none; } }
   /* Live status dot. */
   .cta__dot { position: relative; width: 8px; height: 8px; border-radius: 9999px; background: var(--primary); }
   .cta__dot::after {

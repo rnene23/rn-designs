@@ -1,0 +1,207 @@
+---
+// Home "Design projects": a 3D coverflow. The front project sits large in the
+// middle and the rest angle away on both sides, looping endlessly. It moves on
+// every 3 seconds (pausing on hover), and can be dragged and flicked (the cards
+// follow, then glide and settle) or stepped with the arrow keys. Clicking a side
+// card brings it to the front; clicking the front card opens the project.
+import ProjectVisual from "./ProjectVisual.astro";
+import type { Project } from "@/data/projects";
+interface Props { projects: Project[] }
+const { projects } = Astro.props;
+const pad = (i: number) => String(i + 1).padStart(2, "0");
+---
+<div class="cf" data-coverflow>
+  <div class="cf__stage" data-stage tabindex="0" role="region" aria-roledescription="carousel" aria-label="Featured projects">
+    <span class="cf__floor" aria-hidden="true"></span>
+    {projects.map((p, i) => (
+      <a
+        href={`/work/${p.slug}`}
+        class="cf__card"
+        draggable="false"
+        data-card
+      >
+        <div class="cf__face">
+          <ProjectVisual project={p} class="aspect-[4/3] rounded-[14px] pointer-events-none" />
+          <p><span>{p.type}</span><b>{pad(i)}</b></p>
+          <h3>{p.title}</h3>
+        </div>
+      </a>
+    ))}
+  </div>
+</div>
+
+<style>
+  .cf__stage {
+    position: relative; height: 520px; overflow: hidden; perspective: 1200px;
+    cursor: grab; touch-action: pan-y; user-select: none; border-radius: 24px;
+    background: radial-gradient(55% 45% at 50% 78%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 70%);
+    /* the reflections fade out instead of ending in a hard line */
+    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 97%);
+    mask-image: linear-gradient(to bottom, #000 72%, transparent 97%);
+  }
+  /* on desktop the cards sit closer to the heading above */
+  .cf--big .cf__stage { margin-top: -60px; }
+  .cf__stage.is-dragging { cursor: grabbing; }
+  .cf__stage:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
+  /* faint perspective floor under the cards */
+  .cf__floor {
+    position: absolute; left: -10%; right: -10%; bottom: 0; height: 42%; pointer-events: none; opacity: 0.7;
+    background:
+      linear-gradient(to bottom, transparent, color-mix(in oklab, var(--background) 70%, transparent) 70%),
+      repeating-linear-gradient(90deg, color-mix(in oklab, var(--foreground) 6%, transparent) 0 1px, transparent 1px 60px);
+    transform: perspective(500px) rotateX(62deg); transform-origin: 50% 100%;
+  }
+  /* the browser's own image/link dragging would steal the gesture */
+  .cf__card, .cf__card img { -webkit-user-drag: none; user-select: none; }
+  /* the site-wide link transition would make the cards lag behind the motion */
+  .cf__card { transition: none !important; }
+  .cf__card { position: absolute; left: 50%; top: 50%; width: 320px; margin: -176px 0 0 -160px; will-change: transform; }
+  .cf__face {
+    display: grid; gap: 10px; padding: 10px 10px 14px; border-radius: 22px;
+    border: 1px solid var(--border); background: var(--card);
+    -webkit-box-reflect: below 6px linear-gradient(transparent 62%, rgb(0 0 0 / 0.22));
+    transition: border-color 0.4s, box-shadow 0.4s;
+  }
+  .cf__face p { display: flex; justify-content: space-between; padding: 0 4px; font-size: 12px; font-weight: 600; color: var(--muted-foreground); }
+  .cf__face p b { color: var(--highlight); }
+  .cf__face h3 { padding: 0 4px; font-family: var(--font-heading); font-size: 18px; font-weight: 700; line-height: 1.15; }
+  .cf--big .cf__face { gap: 13px; padding: 13px 13px 18px; border-radius: 28px; }
+  .cf--big .cf__face p { font-size: 15px; }
+  .cf--big .cf__face h3 { font-size: 23px; }
+  .cf__card.is-front .cf__face {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 1px var(--primary), 0 30px 80px -20px color-mix(in oklab, var(--primary) 45%, transparent);
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-coverflow]").forEach((root) => {
+    const stage = root.querySelector<HTMLElement>("[data-stage]")!;
+    const cards = [...root.querySelectorAll<HTMLElement>("[data-card]")];
+    const n = cards.length;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const AUTO = 3000;
+
+    // Card size and spacing shrink on narrow screens so neighbours still show.
+    // From 1024px wide everything is 30% larger (Z).
+    let k = 1, Z = 1;
+    const fit = () => {
+      k = Math.min(1, stage.clientWidth / 1000);
+      Z = innerWidth >= 1024 ? 1.3 : 1;
+      const w = Math.max(200, 320 * Math.max(k, 0.66)) * Z;
+      stage.style.height = `${Z > 1 ? 660 : Math.round(Math.max(360, 520 * Math.max(k, 0.7)))}px`;
+      root.classList.toggle("cf--big", Z > 1);
+      cards.forEach((c) => {
+        c.style.width = `${w}px`;
+        c.style.marginLeft = `${-w / 2}px`;
+        c.style.marginTop = `${-w * 0.55}px`;
+      });
+    };
+    fit();
+    addEventListener("resize", fit);
+
+
+    // pos is measured in projects; it never wraps, the cards loop around it.
+    let pos = 0, target = 0, vel = 0, hovering = false, last = performance.now();
+    let drag: { x: number; p: number; lx: number; lt: number; id: number } | null = null, moved = 0;
+    const UNIT = 260; // pixels of drag per project (×Z on desktop)
+    const render = () => {
+      let front = 0, best = Infinity;
+      cards.forEach((c, i) => {
+        const o = ((((i - pos) % n) + n + n / 2) % n) - n / 2; // -n/2 … n/2, 0 = front
+        const a = Math.abs(o), s = Math.sign(o), near = Math.min(a, 1), far = Math.max(0, a - 1);
+        const x = s * (near * 230 + far * 120) * Math.max(k, 0.5) * Z;
+        const z = (-near * 220 - far * 90 + (a < 0.5 ? (0.5 - a) * 80 : 0)) * Z;
+        c.style.transform = `translateX(${x}px) translateZ(${z}px) rotateY(${-s * near * 58}deg)`;
+        c.style.zIndex = String(100 - Math.round(a * 10));
+        c.style.filter = `brightness(${1 - Math.min(0.6, a * 0.28)})`;
+        c.style.opacity = a > 2.6 ? String(Math.max(0, (3.1 - a) * 2)) : "1";
+        if (a < best) { best = a; front = i; }
+      });
+      cards.forEach((c, j) => c.classList.toggle("is-front", j === front));
+    };
+    const loop = (t: number) => {
+      const dt = Math.min(50, t - last) / 16.7;
+      last = t;
+      if (!drag) {
+        if (Math.abs(vel) > 0.002) { pos += vel * dt; vel *= Math.pow(0.92, dt); target = Math.round(pos); }
+        else { vel = 0; pos += (target - pos) * (reduce ? 1 : Math.min(1, 0.09 * dt)); }
+      }
+      render();
+      requestAnimationFrame(loop);
+    };
+
+    // auto-play: next project every 3 seconds; any manual move restarts the count
+    let timer = 0;
+    const restart = () => {
+      clearInterval(timer);
+      if (reduce || n < 2) return;
+      timer = window.setInterval(() => {
+        if (hovering || drag || document.hidden) return;
+        target = Math.round(target) + 1;
+      }, AUTO);
+    };
+    const step = (d: number) => { vel = 0; target = Math.round(target) + d; restart(); };
+    const bringToFront = (i: number) => {
+      vel = 0;
+      let d = i - (((Math.round(target) % n) + n) % n);
+      if (d > n / 2) d -= n;
+      if (d < -n / 2) d += n;
+      target = Math.round(target) + d;
+      restart();
+    };
+
+    stage.addEventListener("mouseenter", () => (hovering = true));
+    stage.addEventListener("mouseleave", () => { hovering = false; restart(); });
+    stage.querySelectorAll("img").forEach((img) => (img.draggable = false));
+    stage.addEventListener("dragstart", (e) => e.preventDefault());
+    stage.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      drag = { x: e.clientX, p: pos, lx: e.clientX, lt: performance.now(), id: e.pointerId };
+      moved = 0; vel = 0;
+    });
+    stage.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      // the cards follow the pointer; the speed of the last move becomes the flick
+      const dx = e.clientX - drag.x, now = performance.now();
+      moved = Math.max(moved, Math.abs(dx));
+      pos = drag.p - dx / (UNIT * Z);
+      vel = -((e.clientX - drag.lx) / (UNIT * Z)) / Math.max(1, (now - drag.lt) / 16.7);
+      drag.lx = e.clientX; drag.lt = now;
+      // once it is clearly a drag, keep receiving the pointer even outside the stage
+      if (moved > 6 && !stage.hasPointerCapture(e.pointerId)) {
+        stage.setPointerCapture(e.pointerId);
+        stage.classList.add("is-dragging");
+      }
+    });
+    // every way a drag can end glides on and settles on the nearest project, then resumes auto-play
+    const endDrag = () => {
+      if (!drag) return;
+      drag = null;
+      stage.classList.remove("is-dragging");
+      target = Math.round(pos + vel * 8);
+      restart();
+    };
+    stage.addEventListener("pointerup", endDrag);
+    stage.addEventListener("pointercancel", endDrag);
+    stage.addEventListener("lostpointercapture", endDrag);
+    addEventListener("pointerup", endDrag);
+    addEventListener("blur", endDrag);
+    cards.forEach((c, i) => {
+      // a drag is not a click; a side card comes to the front instead of opening
+      c.addEventListener("click", (e) => {
+        if (moved > 6) { e.preventDefault(); moved = 0; return; }
+        if (!c.classList.contains("is-front")) { e.preventDefault(); bringToFront(i); }
+      });
+      c.addEventListener("focus", () => bringToFront(i));
+    });
+    stage.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+    });
+
+    render();
+    restart();
+    requestAnimationFrame(loop);
+  });
+</script>

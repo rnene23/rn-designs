@@ -1,0 +1,326 @@
+---
+// Home demo: one project in three stages, split by two draggable handles.
+// Left: the Discovery canvas (features & research, sitemap, user flow), drawn by a
+// cursor on a loop. Middle: the low-fidelity wireframe. Right: the finished screen.
+// On desktop the section pins while you scroll and the three stages, first floating
+// apart in a tilted stack, drop together into the flat compare view (the handles
+// appear once it is flat). Phones and reduced motion get the flat view only.
+// The drawings live in src/lib/discovery-canvas.ts; the screen is public/images/recova-dashboard.jpg.
+import { discoverySvg, wireframeSvg } from "@/lib/discovery-canvas";
+const stages = ["1 · Discovery", "2 · Wireframe", "3 · Final design"];
+const handles = [
+  { key: "a", at: 33.3, label: "Show more of the discovery stage or the wireframe" },
+  { key: "b", at: 66.6, label: "Show more of the wireframe or the final design" },
+];
+---
+<section class="demo" aria-label="One project from discovery to wireframe to finished design">
+  <div class="demo__frame" data-reveal>
+    <div class="demo__stage" style="--a:33.3;--b:66.6" data-demo>
+      <div class="demo__layers">
+        <div class="demo__layer" data-layer>
+          <Fragment set:html={discoverySvg()} />
+          <span class="demo__lbl" aria-hidden="true">{stages[0]}</span>
+        </div>
+        <div class="demo__layer demo__layer--wire" data-layer>
+          <Fragment set:html={wireframeSvg()} />
+          <span class="demo__lbl" aria-hidden="true">{stages[1]}</span>
+        </div>
+        <div class="demo__layer demo__layer--final" data-layer>
+          <img src="/images/recova-dashboard.jpg" alt="Recova dashboard, the finished design" width="2000" height="1292" loading="lazy" decoding="async" draggable="false" />
+          <span class="demo__lbl" aria-hidden="true">{stages[2]}</span>
+        </div>
+      </div>
+      <span class="demo__tag" data-tag style="left:12px">Discovery &amp; sitemap</span>
+      <span class="demo__tag" data-tag>Wireframe</span>
+      <span class="demo__tag" data-tag style="right:12px">Final design</span>
+      {handles.map((h) => (
+        <button type="button" class="demo__handle" data-handle={h.key} style={`--p:${h.at}`} role="slider" aria-label={h.label} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(h.at)}>
+          <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" /></svg></span>
+        </button>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .demo { padding: 24px 24px 72px; }
+  .demo__frame {
+    max-width: 72rem; margin: 0 auto; padding: 12px; border-radius: 24px;
+    border: 1px solid var(--border); background: color-mix(in oklab, var(--card) 70%, transparent);
+  }
+  .demo__stage { position: relative; aspect-ratio: 2000 / 1292; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .demo__layers { position: absolute; inset: 0; overflow: hidden; border-radius: 14px; }
+  .demo__layer { position: absolute; inset: 0; color: var(--foreground); }
+  .demo__layer :global(svg), .demo__layer img { display: block; width: 100%; height: 100%; }
+  .demo__layer--wire { clip-path: inset(0 0 0 calc(var(--a) * 1%)); }
+  .demo__layer--final { clip-path: inset(0 0 0 calc(var(--b) * 1%)); }
+  .demo__handle {
+    position: absolute; top: -12px; bottom: -12px; left: calc(var(--p) * 1%); z-index: 3; width: 0;
+    border: 0; padding: 0; background: none; cursor: ew-resize; outline: none;
+  }
+  .demo__handle::before {
+    content: ""; position: absolute; left: -1px; top: 0; bottom: 0; width: 2px; background: var(--color-brand-400, #caf402);
+    box-shadow: 0 0 0 .5px rgb(0 0 0 / .4), 0 0 18px color-mix(in oklab, #caf402 40%, transparent);
+  }
+  .demo__handle span {
+    position: absolute; left: 0; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: 38px; height: 38px;
+    border-radius: 99px; background: #caf402; color: #0a0b09; transition: width .2s, height .2s;
+    box-shadow: 0 6px 24px -6px color-mix(in oklab, #caf402 65%, transparent);
+  }
+  .demo__stage:hover .demo__handle span, .demo__handle.is-active span { width: 44px; height: 44px; }
+  .demo__handle:focus-visible span { outline: 3px solid var(--foreground); outline-offset: 2px; }
+  .demo__tag {
+    position: absolute; bottom: 12px; z-index: 2; padding: 5px 11px; border-radius: 99px; pointer-events: none;
+    font: 600 11px Inter, sans-serif; letter-spacing: .04em; color: #e9ece4;
+    background: rgb(10 11 9 / .72); border: 1px solid rgb(255 255 255 / .12); backdrop-filter: blur(6px); transition: opacity .25s;
+  }
+  /* the research column is drawn like the wireframe: softer text */
+  .demo :global(.wf text) { fill-opacity: .62; }
+  /* 3D stack (desktop): set up by the script, which adds .demo--3d */
+  .demo__lbl {
+    position: absolute; left: 14px; top: 14px; z-index: 6; padding: 6px 12px; border-radius: 99px; pointer-events: none;
+    background: #caf402; color: #0a0b09; font: 700 12px Inter, sans-serif; white-space: nowrap; opacity: 0; transition: opacity .3s;
+  }
+  .demo--3d .demo__frame { position: sticky; transform-style: preserve-3d; perspective: 2400px; }
+  .demo--3d .demo__stage, .demo--3d .demo__layers { transform-style: preserve-3d; }
+  .demo--lifted .demo__layers { overflow: visible; }
+  .demo--lifted .demo__layer { overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 1px rgb(255 255 255 / .1), 0 40px 80px -30px rgb(0 0 0 / .8); }
+  .demo--lifted .demo__handle, .demo--lifted .demo__tag { opacity: 0 !important; pointer-events: none; }
+  .demo--apart .demo__lbl { opacity: 1; }
+  /* canvas motion */
+  .demo :global(.flow) { stroke-dasharray: 4 14; animation: demo-flow 1.1s linear infinite; filter: drop-shadow(0 0 2px #caf402); transition: opacity .4s; }
+  .demo :global(.float) { animation: demo-float 4.2s ease-in-out infinite; }
+  @keyframes demo-flow { to { stroke-dashoffset: -18; } }
+  @keyframes demo-float { 50% { transform: translateY(-2.2px); } }
+  @media (prefers-reduced-motion: reduce) { .demo :global(.flow), .demo :global(.float) { animation: none; } }
+  @media (max-width: 767px) {
+    .demo { padding: 8px 16px 56px; }
+    .demo__frame { padding: 6px; border-radius: 18px; }
+    .demo__layers { border-radius: 12px; }
+    .demo__handle span { width: 30px; height: 30px; }
+    .demo__tag { display: none; }
+  }
+</style>
+
+<script>
+  import { FEATURES, FLOW, NODE_H, ROOT_X, SITEMAP } from "@/lib/discovery-canvas";
+
+  document.querySelectorAll<HTMLElement>("[data-demo]").forEach((stage) => {
+    setupHandles(stage);
+    const map = stage.querySelector<SVGSVGElement>("svg.map");
+    if (map) setupCanvas(map);
+    setupStack(stage);
+  });
+
+  // Desktop: the section pins while you scroll and the stages drop from a tilted,
+  // spread-out stack into the flat compare view. The wireframe and final layers are
+  // cut at the handle positions (--a, --b), scaled by how flat it is, so a handle
+  // you moved keeps its place. Once flat, every inline style is cleared.
+  function setupStack(stage: HTMLElement) {
+    const sec = stage.closest<HTMLElement>(".demo")!, frame = stage.closest<HTMLElement>(".demo__frame")!;
+    const layers = [...stage.querySelectorAll<HTMLElement>("[data-layer]")];
+    const RUN = 900; // pixels of scrolling from stacked to flat
+    const wide = matchMedia("(min-width: 1024px)"), still = matchMedia("(prefers-reduced-motion: reduce)");
+    const clamp = (x: number) => Math.max(0, Math.min(1, x));
+    const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+    let on = false, flat = true;
+    const toFlat = () => {
+      flat = true;
+      stage.style.transform = "";
+      layers.forEach((l) => { l.style.transform = ""; l.style.clipPath = ""; });
+      frame.style.background = ""; frame.style.borderColor = "";
+      sec.classList.remove("demo--lifted", "demo--apart");
+    };
+    const tick = () => {
+      if (!on) return;
+      const top = parseFloat(frame.style.top);
+      const p = ease(clamp((top - sec.getBoundingClientRect().top - 40) / RUN)), q = 1 - p;
+      if (q < 0.001) { if (!flat) toFlat(); return; }
+      flat = false;
+      sec.classList.add("demo--lifted");
+      sec.classList.toggle("demo--apart", q > 0.2);
+      // lifted 130px while stacked, so it starts close under the hero, easing back as it lands
+      stage.style.transform = `translateY(${q * -130}px) rotateX(${q * 62}deg) scale(${1 - 0.38 * q}) translateY(${q * -30}px)`;
+      layers.forEach((l, i) => {
+        l.style.transform = `translateZ(${q * (i - 1) * 190}px)`;
+        l.style.clipPath = i === 0 ? "inset(0 round 14px)" : `inset(0 0 0 calc(var(--${i === 1 ? "a" : "b"}) * ${p}%) round 14px)`;
+      });
+      frame.style.background = `color-mix(in oklab, var(--card) ${70 * p}%, transparent)`;
+      frame.style.borderColor = `color-mix(in oklab, var(--border) ${100 * p}%, transparent)`;
+    };
+    const setup = () => {
+      on = wide.matches && !still.matches;
+      sec.classList.toggle("demo--3d", on);
+      toFlat();
+      if (!on) { sec.style.minHeight = ""; frame.style.top = ""; return; }
+      const h = frame.offsetHeight;
+      sec.style.minHeight = `${h + RUN + 120}px`;
+      frame.style.top = `${Math.max(80, (innerHeight - h) / 2 + 30)}px`;
+      tick();
+    };
+    setup();
+    addEventListener("scroll", tick, { passive: true });
+    addEventListener("resize", setup);
+  }
+
+  // Two handles: drag either one, or press anywhere to move the nearest; arrow keys step by 5%.
+  function setupHandles(stage: HTMLElement) {
+    const v: Record<string, number> = { a: 33.3, b: 66.6 };
+    const hs: Record<string, HTMLElement> = {
+      a: stage.querySelector('[data-handle="a"]')!,
+      b: stage.querySelector('[data-handle="b"]')!,
+    };
+    const tags = [...stage.querySelectorAll<HTMLElement>("[data-tag]")];
+    const GAP = 4;
+    const set = (k: string, val: number) => {
+      v[k] = k === "a" ? Math.max(0, Math.min(v.b - GAP, val)) : Math.min(100, Math.max(v.a + GAP, val));
+      stage.style.setProperty(`--${k}`, String(v[k]));
+      hs[k].style.setProperty("--p", String(v[k]));
+      hs[k].setAttribute("aria-valuenow", String(Math.round(v[k])));
+      // each stage's label sits in its strip and hides when the strip is too narrow
+      tags[1].style.left = `calc(${(v.a + v.b) / 2}% - 34px)`;
+      tags[0].style.opacity = v.a > 18 ? "1" : "0";
+      tags[1].style.opacity = v.b - v.a > 16 ? "1" : "0";
+      tags[2].style.opacity = 100 - v.b > 18 ? "1" : "0";
+    };
+    set("a", v.a);
+    set("b", v.b);
+    let active: string | null = null;
+    const pct = (e: PointerEvent) => ((e.clientX - stage.getBoundingClientRect().left) / stage.clientWidth) * 100;
+    stage.addEventListener("pointerdown", (e) => {
+      if (e.button || stage.closest(".demo--lifted")) return; // no dragging mid-flight
+      const x = pct(e);
+      const hit = (e.target as HTMLElement).closest<HTMLElement>("[data-handle]");
+      active = hit ? hit.dataset.handle! : Math.abs(x - v.a) <= Math.abs(x - v.b) ? "a" : "b";
+      stage.setPointerCapture(e.pointerId);
+      hs[active].classList.add("is-active");
+      set(active, x);
+      e.preventDefault();
+    });
+    stage.addEventListener("pointermove", (e) => { if (active) set(active, pct(e)); });
+    const end = () => { if (!active) return; hs[active].classList.remove("is-active"); active = null; };
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => stage.addEventListener(t, end));
+    stage.addEventListener("dragstart", (e) => e.preventDefault());
+    Object.entries(hs).forEach(([k, h]) => h.addEventListener("keydown", (e) => {
+      const step = ({ ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 } as Record<string, number>)[e.key];
+      if (step) { e.preventDefault(); set(k, v[k] + step); }
+    }));
+  }
+
+  // The Discovery canvas: a cursor ticks the features, pins the research, builds the
+  // sitemap and draws the user flow, holds, fades and starts again. Runs only on screen.
+  function setupCanvas(svg: SVGSVGElement) {
+    type Step = {
+      kind: "pop" | "feat" | "persona" | "link"; el: SVGGraphicsElement; start: number; dur: number; at: number[];
+      line?: SVGPathElement; src?: number[]; box?: boolean; len?: number; flow?: SVGPathElement;
+    };
+    const q = <T extends Element = SVGGraphicsElement>(s: string) => svg.querySelector<T>(s)!;
+    const all = q<SVGGElement>("[data-all]"), cursor = q<SVGGElement>("[data-cursor]"), sel = q<SVGRectElement>("[data-sel]");
+    const countEl = q<SVGTextElement>("[data-count]"), barEl = q<SVGRectElement>("[data-bar]"), quote = q<SVGRectElement>("[data-quote]");
+    const bars = [...svg.querySelectorAll<SVGRectElement>("[data-ibar]")];
+    const centre = (el: SVGGraphicsElement) => { const b = el.getBBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+    const steps: Step[] = [];
+    let t = 300;
+    const add = (kind: Step["kind"], el: SVGGraphicsElement, dur: number, extra: Partial<Step> = {}) => {
+      steps.push({ kind, el, start: t, dur, at: centre(el), ...extra });
+      t += dur;
+    };
+    add("pop", q("[data-card]"), 420);
+    FEATURES.forEach((_, i) => add("feat", q(`[data-feat="${i}"]`), 330));
+    [0, 1].forEach((i) => add("pop", q(`[data-note="${i}"]`), 420));
+    add("persona", q("[data-persona]"), 1300);
+    add("pop", q('[data-n="root"]'), 520, { box: true });
+    SITEMAP.forEach((_, i) => add("link", q(`[data-n="${i}"]`), 620, { line: q<SVGPathElement>(`[data-l="${i}"]`), src: [ROOT_X, 50 + NODE_H], box: true }));
+    SITEMAP.forEach(([, cx, pages], i) => pages.forEach((_, j) =>
+      add("link", q(`[data-n="${i}-${j}"]`), 460, { line: q<SVGPathElement>(`[data-l="${i}-${j}"]`), src: [cx - 20, 96 + NODE_H], box: true })));
+    add("pop", q('[data-f="0"]'), 420, { box: true });
+    FLOW.forEach((_, i) => {
+      if (i) add("link", q(`[data-f="${i}"]`), 560, { line: q<SVGPathElement>(`[data-fl="${i}"]`), src: [FLOW[i - 1][0] + 50, FLOW[i - 1][1] + 22], box: true });
+    });
+    // every line gets a pulse of light that keeps running once it is drawn
+    steps.forEach((s) => {
+      if (!s.line) return;
+      s.len = s.line.getTotalLength();
+      s.line.style.strokeDasharray = String(s.len);
+      const f = s.line.cloneNode() as SVGPathElement;
+      ["data-l", "data-fl", "style", "marker-end"].forEach((a) => f.removeAttribute(a));
+      f.setAttribute("class", "flow");
+      f.setAttribute("stroke-opacity", "1");
+      f.setAttribute("stroke-width", "1.6");
+      f.style.opacity = "0";
+      s.line.after(f);
+      s.flow = f;
+    });
+
+    const END = t, HOLD = END + 1600, LOOP = HOLD + 700;
+    const clamp = (x: number) => Math.max(0, Math.min(1, x));
+    const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+    const back = (x: number) => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2);
+    const lerp = (a: number[], b: number[], k: number) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+    const rest = [96, 250];
+    const pop = (el: SVGGraphicsElement, k: number) => {
+      el.style.opacity = String(clamp(k * 1.6));
+      el.style.transform = `scale(${0.6 + 0.4 * back(k)})`;
+    };
+    const featAt = (s: Step) => [s.at[0] - 40, s.at[1]];
+
+    const render = (now: number) => {
+      const fade = now > HOLD ? 1 - clamp((now - HOLD) / 600) : 1;
+      all.style.opacity = String(fade);
+      cursor.style.opacity = String(fade);
+      let cur = rest, prev = rest, selEl: SVGGraphicsElement | null = null, done = 0;
+      for (const s of steps) {
+        const p = clamp((now - s.start) / s.dur), inside = now >= s.start && now < s.start + s.dur;
+        if (s.kind === "link") {
+          const draw = clamp((p - 0.25) / 0.5);
+          s.line!.style.strokeDashoffset = String(s.len! * (1 - ease(draw)));
+          s.line!.style.opacity = draw > 0 ? "1" : "0";
+          s.flow!.style.opacity = draw >= 1 ? "1" : "0";
+          pop(s.el, clamp((p - 0.72) / 0.28));
+          if (inside) cur = p < 0.25 ? lerp(prev, s.src!, ease(p / 0.25)) : lerp(s.src!, s.at, ease(draw));
+        } else if (s.kind === "feat") {
+          const k = clamp((p - 0.5) / 0.5), c = clamp((p - 0.65) / 0.3);
+          s.el.style.opacity = String(k);
+          s.el.style.transform = `translateX(${(1 - k) * -4}px)`;
+          s.el.querySelector(".ckbg")!.setAttribute("opacity", String(c));
+          (s.el.querySelector(".ck") as SVGPathElement).style.strokeDashoffset = String(1 - ease(c));
+          if (c >= 1) done++;
+          if (inside) cur = lerp(prev, featAt(s), ease(clamp(p / 0.5)));
+        } else if (s.kind === "persona") {
+          pop(s.el, clamp(p / 0.35));
+          quote.setAttribute("width", String(140 * clamp((p - 0.35) / 0.4)));
+          const g = ease(clamp((p - 0.55) / 0.45));
+          bars.forEach((b, i) => (b.style.transform = `scaleY(${clamp(g * 1.6 - i * 0.15)})`));
+          if (inside) cur = lerp(prev, s.at, ease(clamp(p / 0.35)));
+        } else {
+          pop(s.el, clamp((p - 0.5) / 0.5));
+          if (inside) cur = lerp(prev, s.at, ease(clamp(p / 0.5)));
+        }
+        if (s.box && now >= s.start + s.dur * 0.72 && now < s.start + s.dur + 360) selEl = s.el;
+        if (now >= s.start + s.dur) cur = s.kind === "feat" ? featAt(s) : s.at;
+        prev = s.kind === "feat" ? featAt(s) : s.at;
+      }
+      countEl.textContent = `${done}/${FEATURES.length}`;
+      barEl.setAttribute("width", String((136 * done) / FEATURES.length));
+      if (now >= END) cur = lerp(steps[steps.length - 1].at, rest, ease(clamp((now - END) / 900)));
+      cursor.setAttribute("transform", `translate(${cur[0]} ${cur[1]})`);
+      if (selEl) {
+        const b = selEl.querySelector("rect")!.getBBox();
+        sel.setAttribute("x", String(b.x - 3));
+        sel.setAttribute("y", String(b.y - 3));
+        sel.setAttribute("width", String(b.width + 6));
+        sel.setAttribute("height", String(b.height + 6));
+        sel.setAttribute("opacity", "1");
+      } else sel.setAttribute("opacity", "0");
+    };
+
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { render(END + 1000); cursor.style.opacity = "0"; return; }
+    let start = performance.now(), raf = 0, visible = false;
+    const loop = (n: number) => { render((n - start) % LOOP); raf = requestAnimationFrame(loop); };
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !visible) { visible = true; start = performance.now(); raf = requestAnimationFrame(loop); }
+      else if (!e.isIntersecting && visible) { visible = false; cancelAnimationFrame(raf); }
+    }).observe(svg);
+    render(0);
+  }
+</script>

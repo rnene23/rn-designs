@@ -1,27 +1,34 @@
 ---
-// Case study gallery: an endless, draggable marquee of screens. It drifts on
-// its own, pauses on hover, and can be dragged, swiped, flicked or scrolled
-// sideways. Clicking a screen opens it large with previous/next, a counter
+// Case study gallery: an endless slider showing one screen at a time, centred,
+// with its neighbours fading in at the sides. It starts on the second screen,
+// moves on every 3 seconds (pausing on hover and while the viewer is open) and
+// always carries on forward. Arrows, dots, swipe or arrow keys move it;
+// clicking the centre screen opens it large with previous/next, a counter
 // and zoom (buttons, wheel, double-click, keys; drag to pan when zoomed).
 import { ChevronLeft, ChevronRight, Maximize2, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
 
 interface Props { images: { url: string; alt: string }[] }
 const { images } = Astro.props;
-
-// Repeat the set until the row is wide enough, then render it twice so the
-// loop is seamless (the second copy is hidden from screen readers).
-let order = images.map((_, i) => i);
-while (order.length < 6) order = order.concat(images.map((_, i) => i));
+const many = images.length > 1;
 ---
-<div class="gallery" data-gallery data-count={images.length}>
-  <div class="gallery__track" data-track>
-    {[false, true].map((copy) => order.map((i) => (
-      <button type="button" class="gallery__tile" data-open-image={i} aria-hidden={copy ? "true" : undefined} tabindex={copy ? -1 : undefined} aria-label={copy ? undefined : `Enlarge image ${i + 1} of ${images.length}`}>
-        <img src={images[i].url} alt={copy ? "" : images[i].alt} loading="lazy" draggable="false" />
+<div class="gallery" data-gallery role="region" aria-roledescription="carousel" aria-label="Project screens">
+  <div class="gallery__track" data-track tabindex="0">
+    {images.map((img, i) => (
+      <button type="button" class:list={["gallery__tile", i === 0 && "is-on"]} data-open-image={i} aria-label={`Enlarge image ${i + 1} of ${images.length}`}>
+        <img src={img.url} alt={img.alt} loading={i < 2 ? "eager" : "lazy"} draggable="false" />
         <span class="gallery__zoom" aria-hidden="true"><Maximize2 className="size-4" /></span>
       </button>
-    )))}
+    ))}
   </div>
+  {many && (
+    <div class="gallery__bar">
+      <button type="button" class="gallery__arrow" data-go="-1" aria-label="Previous image"><ChevronLeft className="size-[18px]" /></button>
+      <div class="gallery__dots">
+        {images.map((_, i) => <button type="button" data-dot={i} aria-label={`Show image ${i + 1}`} aria-current={i === 0 ? "true" : "false"}></button>)}
+      </div>
+      <button type="button" class="gallery__arrow" data-go="1" aria-label="Next image"><ChevronRight className="size-[18px]" /></button>
+    </div>
+  )}
 </div>
 
 <dialog class="lightbox" data-lightbox aria-label="Image viewer">
@@ -42,26 +49,53 @@ while (order.length < 6) order = order.concat(images.map((_, i) => i));
 </dialog>
 
 <style>
-  .gallery {
-    overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  .gallery { display: grid; gap: 20px; }
+  /* side padding lets the first and last screens sit centred */
+  .gallery__track {
+    display: flex; gap: 24px; padding: 0 14%; scroll-padding: 0 14%;
+    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+    /* side screens fade softly into the page */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent);
   }
-  .gallery.is-dragging { cursor: grabbing; }
-  .gallery__track { display: flex; gap: 32px; width: max-content; will-change: transform; }
+  /* while the loop swaps a copy for the real screen, nothing may animate */
+  .gallery__track.is-jump { scroll-snap-type: none; }
+  .gallery__track.is-jump .gallery__tile, .gallery__track.is-jump img { transition: none; }
+  .gallery__track::-webkit-scrollbar { display: none; }
+  .gallery__track:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; border-radius: 24px; }
   .gallery__tile {
-    position: relative; flex: none; width: clamp(260px, 30vw, 380px); aspect-ratio: 4 / 3;
+    position: relative; flex: none; width: 100%; aspect-ratio: 3 / 2; padding: 0;
     overflow: hidden; border-radius: 24px; border: 1px solid var(--border); background: var(--card);
-    cursor: inherit; padding: 0;
+    scroll-snap-align: center; cursor: pointer;
+    transform: scale(0.9); opacity: 0.45; transition: transform 0.4s ease, opacity 0.4s ease;
   }
-  .gallery__tile img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .gallery__tile.is-on { transform: none; opacity: 1; cursor: zoom-in; }
+  .gallery__tile img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: transform 0.5s ease; }
+  .gallery__tile.is-on:hover img { transform: scale(1.03); }
   .gallery__zoom {
     position: absolute; right: 14px; bottom: 14px; display: grid; place-items: center;
     width: 40px; height: 40px; border-radius: 9999px; border: 1px solid var(--border);
     background: color-mix(in oklab, var(--background) 80%, transparent); opacity: 0; transition: opacity 0.2s;
   }
-  .gallery__tile:hover .gallery__zoom, .gallery__tile:focus-visible .gallery__zoom { opacity: 1; }
-  @media (prefers-reduced-motion: reduce) { .gallery { overflow-x: auto; } }
+  .gallery__tile.is-on:hover .gallery__zoom, .gallery__tile.is-on:focus-visible .gallery__zoom { opacity: 1; }
+  .gallery__bar { display: flex; align-items: center; justify-content: center; gap: 16px; }
+  .gallery__arrow {
+    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 9999px;
+    border: 1px solid var(--border); color: var(--foreground);
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .gallery__arrow:hover { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+  .gallery__dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 60vw; }
+  .gallery__dots button { width: 8px; height: 8px; padding: 0; border-radius: 9999px; background: var(--border); transition: width 0.3s, background 0.3s; }
+  .gallery__dots button[aria-current="true"] { width: 28px; background: var(--primary); }
+  /* phones: taller screens, neighbours still peeking in */
+  @media (max-width: 767px) {
+    .gallery__track { gap: 10px; padding: 0 7%; scroll-padding: 0 7%; }
+    .gallery__tile { aspect-ratio: 4 / 3; transform: scale(0.94); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gallery__tile, .gallery__tile img, .gallery__dots button { transition: none; }
+  }
 
   .lightbox {
     width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 40px 96px;
@@ -121,54 +155,85 @@ while (order.length < 6) order = order.concat(images.map((_, i) => i));
     const images: { url: string; alt: string }[] = JSON.parse(dialog.querySelector("[data-lightbox-images]")!.textContent ?? "[]");
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // ── Marquee: auto-drift, drag/swipe with momentum, sideways scroll ──
-    // One loop is the distance to the first tile of the second copy.
-    const loopWidth = () => (track.children[track.children.length / 2] as HTMLElement).offsetLeft;
-    const DRAG = 6; // pixels of movement before a press counts as a drag
-    let x = 0, vel = 0, dragging = false, hovering = false, lastX = 0, lastT = 0, moved = 0;
-    const wrap = () => {
-      const w = loopWidth();
-      if (x <= -w) x += w;
-      if (x > 0) x -= w;
+    // ── Slider ──
+    // A copy of every screen sits before and after the real ones, so moving
+    // past the last screen shows the first next. Once it settles on a copy,
+    // the row jumps silently to the matching real screen.
+    const real = [...track.querySelectorAll<HTMLElement>("[data-open-image]")];
+    const n = real.length;
+    const dots = [...gallery.querySelectorAll<HTMLElement>("[data-dot]")];
+    if (n > 1) {
+      const copy = (t: HTMLElement) => {
+        const c = t.cloneNode(true) as HTMLElement;
+        c.setAttribute("aria-hidden", "true");
+        c.removeAttribute("aria-label");
+        c.tabIndex = -1;
+        c.classList.remove("is-on");
+        c.querySelector("img")?.setAttribute("alt", "");
+        return c;
+      };
+      track.prepend(...real.map(copy));
+      track.append(...real.map(copy));
+    }
+    const tiles = [...track.querySelectorAll<HTMLElement>("[data-open-image]")];
+    tiles.forEach((t, k) => (t.dataset.k = String(k)));
+    let on = n > 1 ? n + 1 : 0; // start on the second real screen
+    const centre = (t: HTMLElement) => t.offsetLeft - (track.clientWidth - t.offsetWidth) / 2;
+    // the screen nearest the middle of the row is the current one
+    const mark = () => {
+      const mid = track.scrollLeft + track.clientWidth / 2;
+      let best = 0, dist = Infinity;
+      tiles.forEach((t, k) => {
+        const d = Math.abs(t.offsetLeft + t.offsetWidth / 2 - mid);
+        if (d < dist) { dist = d; best = k; }
+      });
+      on = best;
+      tiles.forEach((t, k) => t.classList.toggle("is-on", k === on));
+      dots.forEach((d, i) => d.setAttribute("aria-current", String(i === on % n)));
     };
-    const tick = () => {
-      if (!dragging) {
-        if (Math.abs(vel) > 0.05) { x += vel; vel *= 0.94; }
-        else if (!hovering && !reduce) x -= 0.5;
-      }
-      wrap();
-      track.style.transform = `translateX(${x}px)`;
-      requestAnimationFrame(tick);
+    const jump = (k: number) => {
+      track.classList.add("is-jump");
+      track.scrollLeft = centre(tiles[k]);
+      mark();
+      void track.offsetWidth; // apply the new state before animations come back
+      requestAnimationFrame(() => requestAnimationFrame(() => track.classList.remove("is-jump")));
     };
-    if (!reduce) requestAnimationFrame(tick);
+    const go = (k: number) => track.scrollTo({ left: centre(tiles[k]), behavior: reduce ? "auto" : "smooth" });
+    let frame0 = 0, settle = 0;
+    track.addEventListener("scroll", () => {
+      cancelAnimationFrame(frame0);
+      frame0 = requestAnimationFrame(mark);
+      clearTimeout(settle);
+      settle = window.setTimeout(() => {
+        mark();
+        if (on < n) jump(on + n);
+        else if (on >= 2 * n) jump(on - n);
+      }, 160);
+    }, { passive: true });
+    addEventListener("resize", () => jump(on));
 
+    // auto-play: next screen every 3 seconds; any manual move restarts the count
+    let hovering = false, timer = 0;
+    const restart = () => {
+      clearInterval(timer);
+      if (n < 2 || reduce) return;
+      timer = window.setInterval(() => {
+        if (!hovering && !document.hidden && !dialog.open) go(on + 1);
+      }, 3000);
+    };
     gallery.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hovering = true; });
     gallery.addEventListener("pointerleave", () => { hovering = false; });
-    if (!reduce) {
-      gallery.addEventListener("pointerdown", (e) => {
-        if (e.button !== 0) return;
-        dragging = true; moved = 0; vel = 0; lastX = e.clientX; lastT = performance.now();
-      });
-      gallery.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        const dx = e.clientX - lastX, now = performance.now();
-        x += dx; moved += Math.abs(dx);
-        vel = (dx / Math.max(1, now - lastT)) * 16;
-        lastX = e.clientX; lastT = now;
-        // Once it's clearly a drag, keep following the pointer even outside the row.
-        if (moved > DRAG && !gallery.hasPointerCapture(e.pointerId)) {
-          gallery.setPointerCapture(e.pointerId);
-          gallery.classList.add("is-dragging");
-        }
-      });
-      const end = () => { dragging = false; gallery.classList.remove("is-dragging"); };
-      gallery.addEventListener("pointerup", end);
-      gallery.addEventListener("pointercancel", end);
-      gallery.addEventListener("wheel", (e) => {
-        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-        e.preventDefault(); x -= e.deltaX;
-      }, { passive: false });
-    }
+    track.addEventListener("pointerdown", restart);
+    track.addEventListener("focusin", () => clearInterval(timer));
+    track.addEventListener("focusout", restart);
+    gallery.querySelectorAll<HTMLElement>("[data-go]").forEach((b) => b.addEventListener("click", () => { go(on + Number(b.dataset.go)); restart(); }));
+    dots.forEach((d, i) => d.addEventListener("click", () => { go(n + i); restart(); }));
+    track.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); go(on + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(on - 1); }
+    });
+    jump(on);
+    restart();
 
     // ── Lightbox ──
     const img = dialog.querySelector<HTMLImageElement>("[data-lightbox-img]")!;
@@ -248,11 +313,10 @@ while (order.length < 6) order = order.concat(images.map((_, i) => i));
     };
     gallery.querySelectorAll<HTMLElement>("[data-open-image]").forEach((tile) =>
       tile.addEventListener("click", (e) => {
-        if (moved > DRAG) { e.preventDefault(); moved = 0; return; } // it was a drag, not a click
-        const i = Number(tile.dataset.openImage);
+        const k = Number(tile.dataset.k), i = Number(tile.dataset.openImage);
+        if (k !== on) { e.preventDefault(); go(k); restart(); return; } // a side screen slides to the middle first
         img.src = images[i].url;
         show(i);
-        vel = 0;
         dialog.showModal();
       }),
     );

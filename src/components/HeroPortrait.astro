@@ -28,8 +28,20 @@ const farCircles = [80, 106, 132];
     </>
   )}
   <div class="portrait__glow" aria-hidden="true"></div>
+  {/* Faint lime light along the cut-out's edges; flood-opacity sets its strength. */}
+  <svg class="absolute size-0" aria-hidden="true">
+    <filter id="portrait-rim" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="9" />
+      <feComponentTransfer result="edge"><feFuncA type="linear" slope="-1.1" intercept="1" /></feComponentTransfer>
+      <feFlood flood-color="#caf402" flood-opacity="0.05" />
+      <feComposite operator="in" in2="edge" />
+      <feComposite operator="in" in2="SourceAlpha" result="rim" />
+      <feBlend mode="screen" in="rim" in2="SourceGraphic" />
+    </filter>
+  </svg>
   <div class="portrait__photo">
     <img
+      style="filter:url(#portrait-rim)"
       src={photo ?? site.heroPhoto}
       alt={`${site.owner}, ${site.role}`}
       fetchpriority={isHero ? "high" : "auto"}

@@ -1,0 +1,60 @@
+---
+// Home hero background: faint circles and two rings of labels circling behind the
+// centred heading, in opposite directions. Sits in the middle of its positioned
+// parent. Phones hide it (the page backdrop draws circles there instead).
+// Each ring's label radius (--r, in % of the width) matches its circle (--d).
+// seconds = time for one full turn
+const rings = [
+  { name: "outer", seconds: 48, labels: ["Discover", "UX/UI Design", "Plan", "Product Design", "Design", "Graphic Design", "Develop", "Front-end", "Deliver"] },
+  { name: "inner", seconds: 36, labels: ["Discover", "Plan", "Design", "Develop", "Deliver"] },
+];
+const farCircles = [80, 106, 132];
+---
+<div class="orbit" aria-hidden="true">
+  {farCircles.map((d) => <div class="orbit__circle orbit__circle--far" style={`--d:${d}%`}></div>)}
+  <div class="orbit__circle orbit__circle--outer"></div>
+  <div class="orbit__circle orbit__circle--inner"></div>
+  <div class="orbit__labels">
+    {rings.map(({ name, seconds, labels }) => labels.map((text, i) => (
+      <span
+        class={`orbit__label orbit__label--${name} flex items-center gap-2 rounded-full border border-border bg-card/90 px-3.5 py-2 text-[13px] font-medium`}
+        style={`animation-duration:${seconds}s;animation-delay:${(-seconds * i / labels.length).toFixed(2)}s`}
+      >
+        <i class="size-2 rounded-full bg-primary"></i>{text}
+      </span>
+    )))}
+  </div>
+</div>
+
+<style>
+  .orbit {
+    position: absolute; left: 50%; top: 50%; z-index: -1; width: 1060px; aspect-ratio: 1;
+    translate: -50% -50%; pointer-events: none;
+  }
+  .orbit__circle {
+    position: absolute; left: 50%; top: 50%; width: calc(2 * var(--d)); aspect-ratio: 1;
+    translate: -50% -50%; border-radius: 9999px;
+    box-shadow: 0 0 0 .5px var(--ring-line), inset 0 0 0 .5px var(--ring-line);
+  }
+  .orbit__circle--outer { --d: 60%; }
+  .orbit__circle--inner { --d: 44%; }
+  .orbit__circle--far {
+    -webkit-mask-image: linear-gradient(#000 45%, transparent 80%);
+    mask-image: linear-gradient(#000 45%, transparent 80%);
+  }
+  .orbit__labels { position: absolute; inset: 0; container-type: inline-size; }
+  /* --r is the ring's radius; the second rotate keeps the text upright */
+  .orbit__label {
+    --r: 60cqw;
+    position: absolute; left: 50%; top: 50%; translate: -50% -50%; white-space: nowrap;
+    animation: orbit 48s linear infinite;
+  }
+  .orbit__label--inner { --r: 44cqw; animation-direction: reverse; }
+  @keyframes orbit {
+    from { transform: rotate(0deg) translateX(var(--r)) rotate(0deg); }
+    to { transform: rotate(360deg) translateX(var(--r)) rotate(-360deg); }
+  }
+  @media (max-width: 1023px) { .orbit { width: 900px; } .orbit__label { font-size: 12px; padding: 6px 11px; } }
+  @media (max-width: 639px) { .orbit { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .orbit__label { animation-play-state: paused; } }
+</style>

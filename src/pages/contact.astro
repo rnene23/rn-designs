@@ -49,14 +49,14 @@ const gmailCompose = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIC
         <div class="grid items-center gap-8 rounded-[24px] border border-border bg-card/80 p-6 backdrop-blur sm:p-9 md:grid-cols-[1.4fr_1fr]" data-reveal>
           {site.email && (
             <div class="grid justify-items-start gap-3.5">
-              <Eyebrow>Prefer email?</Eyebrow>
+              <Eyebrow>My email</Eyebrow>
               <a href={gmailCompose} target="_blank" rel="noopener noreferrer" class="text-[clamp(1.4rem,2.6vw,2rem)] leading-tight font-semibold break-all text-highlight hover:underline">{site.email}</a>
               <div class="mt-1 flex flex-wrap gap-2.5">
                 <a href={gmailCompose} target="_blank" rel="noopener noreferrer" class={cn(buttonVariants({ size: "pill" }))}>
                   <Mail /> Send an email
                 </a>
                 <Button size="pill" variant="outline" type="button" data-copy-email={site.email}>
-                  <Copy /><span>Copy email</span>
+                  <Copy /><span>Copy</span>
                 </Button>
               </div>
             </div>

@@ -1,126 +1,79 @@
 ---
-import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Layout from "@/layouts/main.astro";
 import Backdrop from "@/components/Backdrop.astro";
-import Eyebrow from "@/components/Eyebrow.astro";
 import ProjectCard from "@/components/ProjectCard.astro";
-import ProjectCarousel from "@/components/ProjectCarousel.astro";
-import ServiceTiles from "@/components/ServiceTiles.astro";
-import HeroPortrait from "@/components/HeroPortrait.astro";
+import ProjectCoverflow from "@/components/ProjectCoverflow.astro";
+import HeroOrbit from "@/components/HeroOrbit.astro";
+import ProcessDemo from "@/components/ProcessDemo.astro";
+import FlowPath from "@/components/FlowPath.astro";
 import CtaBand from "@/components/CtaBand.astro";
 import { Button } from "@/components/ui/button";
-import { services } from "@/data/site";
 import { getProfile } from "@/lib/profile";
 import { cachePublic, getProjects } from "@/lib/content";
 
-// Service icons (Tabler, MIT), drawn at 40px with a 2.5px stroke.
-const icons = {
-  layout: [
-    "M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1",
-    "M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1",
-    "M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1",
-    "M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1",
-  ],
-  palette: [
-    "M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25",
-    "M7.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0",
-    "M11.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0",
-    "M15.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0",
-  ],
-  code: ["M7 8l-4 4l4 4", "M17 8l4 4l-4 4", "M14 4l-4 16"],
-};
 const projects = await getProjects(Astro.locals.supabase);
 const site = await getProfile(Astro.locals);
 // Projects arrive in the admin's drag order. Starred (featured) projects are
 // shown if there are any; otherwise the top of the list.
 const starred = projects.filter((p) => p.featured);
 const featuredProjects = (starred.length > 0 ? starred : projects).slice(0, 6);
-// Desktop shows one moving row; with three projects or fewer the plain cards look better.
+// Four or more projects show as a 3D coverflow; three or fewer look better as plain cards.
 const showRow = featuredProjects.length > 3;
 cachePublic(Astro.response.headers);
 ---
 <Layout>
-  <!-- Hero -->
-  <section class="relative isolate overflow-hidden pt-40 pb-[72px] [--hero-x:50%] [--hero-y:250px] sm:pt-44 sm:[--hero-x:75%] sm:[--hero-y:48%] lg:[--hero-y:calc(48%+40px)]">
+  <!-- Hero: centred, with rings of labels circling behind the heading -->
+  <section class="relative isolate overflow-hidden px-6 pt-40 pb-[72px] [--hero-x:50%] [--hero-y:250px] sm:grid sm:min-h-[720px] sm:items-center sm:pt-[150px] sm:[--hero-y:50%]">
     <Backdrop x="var(--hero-x)" y="var(--hero-y)" rings="phone" />
-    <div class="relative z-10 mx-auto grid max-w-6xl items-center gap-14 px-6 lg:grid-cols-[1.05fr_1fr]">
-      <div class="grid justify-items-start gap-7">
-        <h1 class="text-[clamp(2.75rem,6.4vw,5rem)] leading-[1.02] font-bold">
-          Designing <span class="text-highlight">digital experiences</span> that work.
-        </h1>
-        <p class="max-w-lg text-lg text-muted-foreground">
-          I'm {site.owner}, a UX/UI Designer passionate about creating user-centered digital experiences.
-          I'm currently exploring front-end development through vibe coding, expanding my capabilities to deliver
-          digital products from design to development.
-        </p>
-        <div class="flex flex-wrap gap-3">
-          <Button size="pill-lg" data-open="project">Start a project <ArrowRight /></Button>
-          <Button size="pill-lg" variant="outline" data-open="resume">Request my resume</Button>
-        </div>
-        {site.available && (
-          <p class="flex items-center gap-2.5 text-sm text-muted-foreground">
-            <span class="relative flex size-2.5">
-              <span class="absolute inline-flex size-full animate-ping rounded-full bg-brand-400 opacity-60 motion-reduce:hidden"></span>
-              <span class="relative inline-flex size-2.5 rounded-full bg-brand-400"></span>
-            </span>
-            {site.availability}
-          </p>
-        )}
+    <HeroOrbit />
+    <div class="relative z-10 mx-auto grid max-w-[820px] justify-items-center gap-7 text-center">
+      <h1 class="text-[clamp(2.6rem,6vw,4.6rem)] leading-[1.02] font-bold">
+        Designing <span class="text-highlight">digital experiences</span> that work.
+      </h1>
+      <p class="max-w-[640px] text-lg text-muted-foreground">
+        I'm {site.owner}, a UX/UI Designer passionate about creating user-centered digital experiences.
+        I'm currently exploring front-end development through vibe coding, expanding my capabilities to deliver
+        digital products from design to development.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <Button size="pill-lg" data-open="project">Start a project <ArrowRight /></Button>
+        <Button size="pill-lg" variant="outline" data-open="resume">Request my resume</Button>
       </div>
-      <HeroPortrait />
     </div>
   </section>
+
+  <!-- One project from discovery to wireframe to final design -->
+  <ProcessDemo />
 
   <!-- Selected projects -->
   {featuredProjects.length > 0 && <section class="px-6 py-[72px]" id="work">
     <div class="mx-auto grid max-w-6xl gap-12">
-      <div class="flex flex-wrap items-end justify-between gap-6" data-reveal>
-        <div class="grid gap-4">
-          <Eyebrow>Featured work</Eyebrow>
-          <h2 class="text-4xl font-semibold sm:text-5xl">Design <span class="text-highlight">projects</span></h2>
+      <div class="mx-auto grid max-w-2xl justify-items-center gap-4 text-center" data-reveal>
+        <h2 class="text-4xl font-semibold sm:text-5xl">Design <span class="text-highlight">projects</span></h2>
+        <p class="text-lg text-muted-foreground">A selection of my UX/UI, web and branding work. Drag the cards, or let them play, to browse each project.</p>
+      </div>
+      {showRow ? (
+        <div class="min-w-0" data-reveal><ProjectCoverflow projects={featuredProjects} /></div>
+      ) : (
+        <div class="grid auto-rows-fr gap-8 md:grid-cols-2 lg:grid-cols-3">
+          {featuredProjects.map((p) => <div data-reveal><ProjectCard project={p} /></div>)}
         </div>
-        <a href="/work" class="group inline-flex items-center gap-2 text-sm font-medium hover:text-highlight">
-          View all work <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-        </a>
-      </div>
-      {showRow && <div class="hidden min-w-0 lg:block" data-reveal><ProjectCarousel projects={featuredProjects} /></div>}
-      <div class:list={["grid auto-rows-fr gap-8 md:grid-cols-2 lg:grid-cols-3", showRow && "lg:hidden"]}>
-        {featuredProjects.map((p) => <div data-reveal><ProjectCard project={p} /></div>)}
-      </div>
+      )}
     </div>
   </section>}
 
-  <!-- Services -->
+  <!-- How I work -->
   <section class="relative isolate overflow-hidden px-6 py-[72px]">
     <Backdrop variant="soft" x="15%" y="40%" />
     <div class="relative z-10 mx-auto grid max-w-6xl gap-12">
-      <div class="grid max-w-2xl gap-4" data-reveal>
-        <Eyebrow>What I do</Eyebrow>
-        <h2 class="text-4xl font-semibold sm:text-5xl">From idea to <span class="text-highlight">live website</span>.</h2>
+      <div class="mx-auto grid max-w-2xl justify-items-center gap-4 text-center" data-reveal>
+        <h2 class="text-4xl font-semibold sm:text-5xl">From idea to <span class="text-highlight">live website</span></h2>
         <p class="text-lg text-muted-foreground">Design and development from one person, so the site you approve is the site that goes live.</p>
       </div>
-      <ServiceTiles class="hidden lg:grid" />
-      <div class="grid gap-8 md:grid-cols-3 lg:hidden">
-        {services.map((s) => {
-          const icon = icons[s.icon as keyof typeof icons];
-          return (
-            <article class="grid content-start gap-5 rounded-[24px] border border-border bg-card p-7" data-reveal>
-              <span class="grid size-20 place-items-center rounded-full bg-primary/15 text-highlight">
-                <svg class="size-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  {icon.map((d) => <path d={d} />)}
-                </svg>
-              </span>
-              <h3 class="text-xl font-semibold">{s.title}</h3>
-              <p class="text-sm leading-relaxed text-muted-foreground">{s.body}</p>
-              <ul class="grid gap-2 text-sm">
-                {s.points.map((pt) => <li class="flex items-center gap-2"><Check className="size-4 text-highlight" />{pt}</li>)}
-              </ul>
-            </article>
-          );
-        })}
-      </div>
+      <div data-reveal><FlowPath /></div>
     </div>
   </section>
 
-  <CtaBand />
+  <CtaBand photo={site.heroPhoto} />
 </Layout>
