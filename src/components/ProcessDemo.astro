@@ -139,10 +139,10 @@ const handles = [
       flat = false;
       sec.classList.add("demo--lifted");
       sec.classList.toggle("demo--apart", q > 0.2);
-      // lifted 130px while stacked, so it starts close under the hero, easing back as it lands
-      stage.style.transform = `translateY(${q * -130}px) rotateX(${q * 62}deg) scale(${1 - 0.38 * q}) translateY(${q * -30}px)`;
+      // lifted 195px while stacked, so it starts close under the hero, easing back as it lands
+      stage.style.transform = `translateY(${q * -195}px) rotateX(${q * 62}deg) scale(${1 - 0.38 * q}) translateY(${q * -30}px)`;
       layers.forEach((l, i) => {
-        l.style.transform = `translateZ(${q * (i - 1) * 190}px)`;
+        l.style.transform = `translateZ(${q * (i - 1) * 140}px)`;
         l.style.clipPath = i === 0 ? "inset(0 round 14px)" : `inset(0 0 0 calc(var(--${i === 1 ? "a" : "b"}) * ${p}%) round 14px)`;
       });
       frame.style.background = `color-mix(in oklab, var(--card) ${70 * p}%, transparent)`;
