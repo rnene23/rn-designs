@@ -3,13 +3,13 @@
 // availability dot and a soft spotlight that follows the cursor and reveals
 // a fine grid. Without a cursor (touch) the spotlight rests near the top.
 // With photo (Home), the text sits on the left and the photo steps out of the
-// card's top on the right (from 1024px wide).
+// card's top on the right. Only from 1024px wide: phones and tablets don't show it.
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 interface Props { photo?: string }
 const { photo } = Astro.props;
 ---
-<section class:list={["px-4 pt-[72px] pb-[120px]", photo && "lg:pt-[150px]"]}>
+<section class:list={["px-4 pt-8 pb-12 sm:pt-[72px] sm:pb-[120px]", photo && "lg:pt-[150px]"]}>
   <div class="relative mx-auto max-w-6xl" data-reveal>
   <div class:list={["cta relative isolate overflow-hidden rounded-[28px] border border-border bg-card px-6 py-20 sm:px-12", photo ? "cta--photo" : "text-center"]} data-cta-spot>
     <span class="cta__edge" aria-hidden="true"></span>
@@ -87,14 +87,13 @@ const { photo } = Astro.props;
     });
   });
 
-  // Lime embers on the photo (desktop, motion allowed). The photo is redrawn as 3px
+  // Lime embers on the photo (motion allowed; a mouse or a finger crumbles it). The photo is redrawn as 3px
   // particles on a canvas. The first time it scrolls into view lime embers rise from the
   // card's bottom edge and ease into place, bottom first; hovering it crumbles the spot under the cursor into
   // lime embers that drift away, then rebuild once the cursor moves on.
   const photo = document.querySelector<HTMLImageElement>("[data-embers]");
-  const wide = matchMedia("(min-width: 1024px)").matches;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (photo && wide && !still) startEmbers(photo);
+  if (photo && !still) startEmbers(photo);
 
   async function startEmbers(img: HTMLImageElement) {
     const S = 3, R = 46, LIME = [202, 244, 2];
@@ -250,7 +249,6 @@ const { photo } = Astro.props;
     const run = () => { if (!raf) raf = requestAnimationFrame(frame); };
 
     section.addEventListener("pointermove", (e) => {
-      if (e.pointerType === "touch") return;
       const r = cv.getBoundingClientRect();
       const p = { x: e.clientX - r.left, y: e.clientY - r.top };
       const onPhoto = p.x >= 0 && p.y >= 0 && p.x < W && p.y < H && (idx[Math.floor(p.y / S) * cols + Math.floor(p.x / S)] ?? -1) >= 0;

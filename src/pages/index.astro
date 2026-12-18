@@ -24,7 +24,7 @@ cachePublic(Astro.response.headers);
 ---
 <Layout>
   <!-- Hero: centred, with rings of labels circling behind the heading -->
-  <section class="relative isolate overflow-hidden px-6 pt-40 pb-[72px] [--hero-x:50%] [--hero-y:250px] sm:grid sm:min-h-[720px] sm:items-center sm:pt-[150px] sm:[--hero-y:50%]">
+  <section class="relative isolate overflow-hidden px-6 pt-28 pb-6 sm:pb-[72px] [--hero-x:50%] [--hero-y:250px] sm:grid sm:min-h-[720px] sm:items-center sm:pt-[150px] sm:[--hero-y:50%]">
     <Backdrop x="var(--hero-x)" y="var(--hero-y)" rings="phone" />
     <HeroOrbit />
     <div class="relative z-10 mx-auto grid max-w-[820px] justify-items-center gap-7 text-center">
@@ -47,8 +47,8 @@ cachePublic(Astro.response.headers);
   <ProcessDemo />
 
   <!-- Selected projects -->
-  {featuredProjects.length > 0 && <section class="px-6 py-[72px]" id="work">
-    <div class="mx-auto grid max-w-6xl gap-12">
+  {featuredProjects.length > 0 && <section class="px-6 py-8 sm:py-[72px]" id="work">
+    <div class="mx-auto grid max-w-6xl gap-6 sm:gap-12">
       <div class="mx-auto grid max-w-2xl justify-items-center gap-4 text-center" data-reveal>
         <h2 class="text-4xl font-semibold sm:text-5xl">Design <span class="text-highlight">projects</span></h2>
         <p class="text-lg text-muted-foreground">A selection of my UX/UI, web and branding work. Drag the cards, or let them play, to browse each project.</p>
@@ -64,9 +64,9 @@ cachePublic(Astro.response.headers);
   </section>}
 
   <!-- How I work -->
-  <section class="relative isolate overflow-hidden px-6 py-[72px]">
+  <section class="relative isolate overflow-hidden px-6 py-8 sm:py-[72px]">
     <Backdrop variant="soft" x="15%" y="40%" />
-    <div class="relative z-10 mx-auto grid max-w-6xl gap-12">
+    <div class="relative z-10 mx-auto grid max-w-6xl gap-8 sm:gap-12">
       <div class="mx-auto grid max-w-2xl justify-items-center gap-4 text-center" data-reveal>
         <h2 class="text-4xl font-semibold sm:text-5xl">From idea to <span class="text-highlight">live website</span></h2>
         <p class="text-lg text-muted-foreground">Design and development from one person, so the site you approve is the site that goes live.</p>

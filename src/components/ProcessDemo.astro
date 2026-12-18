@@ -76,7 +76,7 @@ const handles = [
   }
   /* the research column is drawn like the wireframe: softer text */
   .demo :global(.wf text) { fill-opacity: .62; }
-  /* 3D stack (desktop): set up by the script, which adds .demo--3d */
+  /* 3D stack: set up by the script, which adds .demo--3d */
   .demo__lbl {
     position: absolute; left: 14px; top: 14px; z-index: 6; padding: 6px 12px; border-radius: 99px; pointer-events: none;
     background: #caf402; color: #0a0b09; font: 700 12px Inter, sans-serif; white-space: nowrap; opacity: 0; transition: opacity .3s;
@@ -94,7 +94,7 @@ const handles = [
   @keyframes demo-float { 50% { transform: translateY(-2.2px); } }
   @media (prefers-reduced-motion: reduce) { .demo :global(.flow), .demo :global(.float) { animation: none; } }
   @media (max-width: 767px) {
-    .demo { padding: 8px 16px 56px; }
+    .demo { padding: 8px 16px 32px; }
     .demo__frame { padding: 6px; border-radius: 18px; }
     .demo__layers { border-radius: 12px; }
     .demo__handle span { width: 30px; height: 30px; }
@@ -112,7 +112,7 @@ const handles = [
     setupStack(stage);
   });
 
-  // Desktop: the section pins while you scroll and the stages drop from a tilted,
+  // Every screen size: the section pins while you scroll and the stages drop from a tilted,
   // spread-out stack into the flat compare view. The wireframe and final layers are
   // cut at the handle positions (--a, --b), scaled by how flat it is, so a handle
   // you moved keeps its place. Once flat, every inline style is cleared. Scrolling on, once
@@ -121,8 +121,9 @@ const handles = [
   function setupStack(stage: HTMLElement) {
     const sec = stage.closest<HTMLElement>(".demo")!, frame = stage.closest<HTMLElement>(".demo__frame")!;
     const layers = [...stage.querySelectorAll<HTMLElement>("[data-layer]")];
-    const RUN = 900; // pixels of scrolling from stacked to flat
-    const wide = matchMedia("(min-width: 1024px)"), still = matchMedia("(prefers-reduced-motion: reduce)");
+    let RUN = 900; // pixels of scrolling from stacked to flat
+    let k = 1; // the depths and lifts scale with the frame's width (1 on desktop)
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
     const clamp = (x: number) => Math.max(0, Math.min(1, x));
     const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
     let on = false, flat = true;
@@ -149,28 +150,34 @@ const handles = [
       sec.classList.toggle("demo--apart", q > 0.2);
       // on the way in it's lifted 195px, so it starts close under the hero, easing back as it lands
       stage.style.transform = leaving
-        ? `translateY(${q * 60}px) rotateX(${q * 62}deg) scale(${1 - 0.38 * q})`
-        : `translateY(${q * -195}px) rotateX(${q * 62}deg) scale(${1 - 0.38 * q}) translateY(${q * -30}px)`;
+        ? `translateY(${q * 60 * k}px) rotateX(${q * 62}deg) scale(${1 - 0.38 * q})`
+        : `translateY(${q * -195 * k}px) rotateX(${q * 62}deg) scale(${1 - 0.38 * q}) translateY(${q * -30 * k}px)`;
       layers.forEach((l, i) => {
-        l.style.transform = `translateZ(${q * (i - 1) * 140}px)`;
+        l.style.transform = `translateZ(${q * (i - 1) * 140 * k}px)`;
         l.style.clipPath = i === 0 ? "inset(0 round 14px)" : `inset(0 0 0 calc(var(--${i === 1 ? "a" : "b"}) * ${p}%) round 14px)`;
       });
       frame.style.background = `color-mix(in oklab, var(--card) ${70 * p}%, transparent)`;
       frame.style.borderColor = `color-mix(in oklab, var(--border) ${100 * p}%, transparent)`;
     };
     const setup = () => {
-      on = wide.matches && !still.matches;
+      on = !still.matches;
       sec.classList.toggle("demo--3d", on);
       toFlat();
       if (!on) { sec.style.minHeight = ""; frame.style.top = ""; return; }
       const h = frame.offsetHeight;
-      sec.style.minHeight = `${h + RUN + 120}px`;
-      frame.style.top = `${Math.max(80, (innerHeight - h) / 2 + 30)}px`;
+      k = Math.min(1, frame.offsetWidth / 1152);
+      RUN = Math.round(900 * Math.max(k, 0.35));
+      // long enough that the pin lasts the whole run (it lands flat 40px in) on every screen
+      sec.style.minHeight = `${h + RUN + 48 + parseFloat(getComputedStyle(sec).paddingBottom)}px`;
+      // centred while pinned; on phones it sits just under the header instead of mid-screen
+      frame.style.top = `${innerWidth < 768 ? 96 : Math.max(80, (innerHeight - h) / 2 + 30)}px`;
       tick();
     };
     setup();
     addEventListener("scroll", tick, { passive: true });
-    addEventListener("resize", setup);
+    // phones fire resize as the address bar slides; only a width change needs a new setup
+    let lastW = innerWidth;
+    addEventListener("resize", () => { if (innerWidth !== lastW) { lastW = innerWidth; setup(); } });
   }
 
   // Two handles: drag either one, or press anywhere to move the nearest; arrow keys step by 5%.

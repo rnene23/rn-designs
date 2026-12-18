@@ -24,7 +24,7 @@ const current = links.find((n) => isActive(n.href))?.href ?? "";
         <a
           href={l.href}
           aria-current={isActive(l.href) ? "page" : undefined}
-          class="rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground"
+          class="rounded-full px-3 py-2 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground lg:px-4 aria-[current=page]:bg-muted aria-[current=page]:text-foreground"
         >
           {l.label}
         </a>
