@@ -9,15 +9,15 @@ import { Button } from "@/components/ui/button";
 interface Props { photo?: string }
 const { photo } = Astro.props;
 ---
-<section class:list={["px-4 pt-8 pb-12 sm:pt-[72px] sm:pb-[120px]", photo && "lg:pt-[150px]"]}>
+<section class:list={["overflow-x-clip px-4 pt-8 pb-12 sm:pt-[72px] sm:pb-[120px]", photo && "lg:pt-[150px]"]}>
   <div class="relative mx-auto max-w-6xl" data-reveal>
-  <div class:list={["cta relative isolate overflow-hidden rounded-[28px] border border-border bg-card px-6 py-8 sm:px-12 sm:py-20", photo ? "cta--photo" : "text-center"]} data-cta-spot>
+  <div class:list={["cta relative isolate overflow-hidden rounded-[12px] border border-border bg-card px-6 py-8 sm:px-12 sm:py-20", photo ? "cta--photo" : "text-center"]}>
     <span class="cta__edge" aria-hidden="true"></span>
     <div class:list={["relative z-10 grid max-w-2xl gap-6", photo ? "justify-items-start" : "mx-auto justify-items-center"]}>
-      <span class="inline-flex items-center gap-2.5 rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground">
+      <span class="inline-flex items-center gap-2.5 rounded-[8px] border border-border px-3 py-1 text-xs font-medium text-muted-foreground">
         <span class="cta__dot" aria-hidden="true"></span>Available for new projects
       </span>
-      <h2 class="text-4xl font-semibold sm:text-5xl">
+      <h2 class="text-4xl leading-[1.05] font-semibold sm:text-[58px]">
         Have a project <span class="text-highlight">in mind?</span>
       </h2>
       <p class="text-lg text-muted-foreground">
@@ -29,7 +29,7 @@ const { photo } = Astro.props;
       </div>
     </div>
   </div>
-  {photo && <img class="cta__photo" src={photo} alt="" loading="lazy" decoding="async" crossorigin="anonymous" data-embers />}
+  {photo && <img class="cta__photo" src={photo} alt="" fetchpriority="low" decoding="async" crossorigin="anonymous" data-embers />}
   </div>
 </section>
 
@@ -38,31 +38,16 @@ const { photo } = Astro.props;
     position: absolute; left: 50%; top: 0; translate: -50% 0; width: 40%; height: 1px;
     background: linear-gradient(90deg, transparent, var(--primary), transparent);
   }
-  /* Spotlight glow and the grid it reveals. */
-  .cta::before,
-  .cta::after {
-    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  }
-  .cta::before {
-    background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 30%), color-mix(in oklab, var(--primary) 9%, transparent), transparent 70%);
-  }
-  .cta::after {
-    background-image:
-      linear-gradient(to right, color-mix(in oklab, var(--primary) 13%, transparent) 1px, transparent 1px),
-      linear-gradient(to bottom, color-mix(in oklab, var(--primary) 13%, transparent) 1px, transparent 1px);
-    background-size: 56px 56px;
-    background-position: center;
-    -webkit-mask-image: radial-gradient(320px circle at var(--mx, 50%) var(--my, 30%), #000, transparent 75%);
-    mask-image: radial-gradient(320px circle at var(--mx, 50%) var(--my, 30%), #000, transparent 75%);
-  }
   /* Photo stepping out of the card (Home). */
   .cta__photo {
-    position: absolute; right: -1%; bottom: 0; z-index: 20; height: 138%; width: auto; pointer-events: none;
+    position: absolute; right: -2%; bottom: 0; z-index: 20; height: 138%; width: auto; pointer-events: none;
     -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent);
     mask-image: linear-gradient(to bottom, #000 86%, transparent);
   }
   :global(.cta__embers) { position: absolute; z-index: 20; pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent); mask-image: linear-gradient(to bottom, #000 86%, transparent); }
-  @media (min-width: 1024px) { .cta--photo { padding-left: 56px; padding-right: 400px; } .cta--photo > .relative { max-width: 560px; } }
+  @media (min-width: 1024px) { .cta--photo { padding-left: 56px; padding-right: 400px; } .cta--photo > .relative { max-width: 560px; } .cta--photo p { max-width: 460px; } }
+  @media (min-width: 1024px) and (max-width: 1279px) { .cta__photo { height: 112%; } .cta--photo p { max-width: 400px; } } /* smaller laptops: keep it clear of the text */
+  @media (min-width: 1280px) { .cta__photo { right: -6%; } }
   @media (max-width: 1023px) { .cta__photo { display: none; } }
   /* Live status dot. */
   .cta__dot { position: relative; width: 8px; height: 8px; border-radius: 9999px; background: var(--primary); }
@@ -77,16 +62,6 @@ const { photo } = Astro.props;
 </style>
 
 <script>
-  // Move the spotlight with the cursor (mouse and pen only).
-  document.querySelectorAll<HTMLElement>("[data-cta-spot]").forEach((el) => {
-    el.addEventListener("pointermove", (e) => {
-      if (e.pointerType === "touch") return;
-      const r = el.getBoundingClientRect();
-      el.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      el.style.setProperty("--my", `${e.clientY - r.top}px`);
-    });
-  });
-
   // Lime embers on the photo (motion allowed; a mouse or a finger crumbles it). The photo is redrawn as 3px
   // particles on a canvas. The first time it scrolls into view lime embers rise from the
   // card's bottom edge and ease into place, bottom first; hovering it crumbles the spot under the cursor into

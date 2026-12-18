@@ -62,10 +62,10 @@ const many = images.length > 1;
   .gallery__track.is-jump { scroll-snap-type: none; }
   .gallery__track.is-jump .gallery__tile, .gallery__track.is-jump img { transition: none; }
   .gallery__track::-webkit-scrollbar { display: none; }
-  .gallery__track:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; border-radius: 24px; }
+  .gallery__track:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; border-radius: 12px; }
   .gallery__tile {
     position: relative; flex: none; width: 100%; aspect-ratio: 3 / 2; padding: 0;
-    overflow: hidden; border-radius: 24px; border: 1px solid var(--border); background: var(--card);
+    overflow: hidden; border-radius: 12px; border: 1px solid var(--border); background: var(--card);
     scroll-snap-align: center; cursor: pointer;
     transform: scale(0.9); opacity: 0.45; transition: transform 0.4s ease, opacity 0.4s ease;
   }
@@ -74,13 +74,13 @@ const many = images.length > 1;
   .gallery__tile.is-on:hover img { transform: scale(1.03); }
   .gallery__zoom {
     position: absolute; right: 14px; bottom: 14px; display: grid; place-items: center;
-    width: 40px; height: 40px; border-radius: 9999px; border: 1px solid var(--border);
+    width: 40px; height: 40px; border-radius: 16px; border: 1px solid var(--border);
     background: color-mix(in oklab, var(--background) 80%, transparent); opacity: 0; transition: opacity 0.2s;
   }
   .gallery__tile.is-on:hover .gallery__zoom, .gallery__tile.is-on:focus-visible .gallery__zoom { opacity: 1; }
   .gallery__bar { display: flex; align-items: center; justify-content: center; gap: 16px; }
   .gallery__arrow {
-    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 9999px;
+    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 16px;
     border: 1px solid var(--border); color: var(--foreground);
     transition: background 0.2s, color 0.2s, border-color 0.2s;
   }
@@ -105,7 +105,7 @@ const many = images.length > 1;
   .lightbox::backdrop { background: rgb(0 0 0 / 0.88); }
   .lightbox__frame {
     margin: 0; width: min(1100px, 100%); aspect-ratio: 16 / 10; overflow: hidden;
-    border-radius: 24px; border: 1px solid rgb(255 255 255 / 0.12); background: var(--card);
+    border-radius: 12px; border: 1px solid rgb(255 255 255 / 0.12); background: var(--card);
     touch-action: none;
   }
   .lightbox__frame img {
@@ -117,18 +117,18 @@ const many = images.length > 1;
   .lightbox__frame.is-panning img { transition: opacity 0.25s; }
   .lightbox__zoom {
     position: absolute; top: 20px; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 4px;
-    padding: 4px; border-radius: 9999px; color: #fff; background: rgb(255 255 255 / 0.08);
+    padding: 4px; border-radius: 16px; color: #fff; background: rgb(255 255 255 / 0.08);
     border: 1px solid rgb(255 255 255 / 0.18); backdrop-filter: blur(6px);
   }
   .lightbox__zoom button {
-    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9999px;
+    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px;
     transition: background 0.2s, color 0.2s, opacity 0.2s;
   }
   .lightbox__zoom button:hover:not(:disabled) { background: var(--primary); color: var(--primary-foreground); }
   .lightbox__zoom button:disabled { opacity: 0.35; }
   .lightbox__zoom output { min-width: 52px; text-align: center; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .lightbox__btn {
-    position: absolute; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 9999px;
+    position: absolute; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px;
     color: #fff; background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.22);
     backdrop-filter: blur(6px); transition: background 0.2s, color 0.2s, border-color 0.2s;
   }
@@ -138,7 +138,7 @@ const many = images.length > 1;
   .lightbox__prev { left: 24px; }
   .lightbox__next { right: 24px; }
   .lightbox__count {
-    position: absolute; bottom: 22px; left: 50%; translate: -50% 0; padding: 6px 14px; border-radius: 9999px;
+    position: absolute; bottom: 22px; left: 50%; translate: -50% 0; padding: 6px 14px; border-radius: 8px;
     background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.18);
     font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums;
   }

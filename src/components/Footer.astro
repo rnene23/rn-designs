@@ -34,7 +34,7 @@ const iconFor = (label: string) => {
   <div class="foot mx-auto grid max-w-6xl items-center gap-6 px-6 pt-11">
     <a href="/" class="justify-self-start" aria-label={`${brand.name} home`}><Logo class="h-6 sm:h-7" /></a>
     <nav class="flex items-center gap-1" aria-label="Footer">
-      {links.map((l) => <a href={l.href} class="rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">{l.label}</a>)}
+      {links.map((l) => <a href={l.href} class="rounded-[16px] px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">{l.label}</a>)}
     </nav>
     <div class="foot__social flex gap-3 justify-self-end">
       {site.socials.map((s) => {

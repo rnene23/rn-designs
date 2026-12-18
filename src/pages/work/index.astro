@@ -21,11 +21,11 @@ const tabs = [
 ];
 ---
 <Layout title="My projects" description="Explore my UX/UI, graphic design and branding projects and how each one came together.">
-  <section class="relative isolate overflow-hidden pt-[182px] pb-[88px]">
+  <section class="relative isolate overflow-hidden pt-32 pb-8 sm:pt-[160px] sm:pb-[72px]">
     <Backdrop x="50%" y="0%" fade="bottom" />
     <div class="relative z-10 mx-auto grid max-w-6xl justify-items-center gap-6 px-6 text-center">
       <Eyebrow>My projects</Eyebrow>
-      <h1 class="max-w-3xl text-[clamp(2.5rem,5.5vw,4.25rem)] leading-[1.05] font-bold">
+      <h1 class="max-w-3xl text-[clamp(2.6rem,6vw,4.6rem)] leading-[1.02] font-bold">
         Design that solves <span class="whitespace-nowrap text-highlight">real problems</span>
       </h1>
       <p class="max-w-xl text-lg text-muted-foreground">
@@ -34,7 +34,7 @@ const tabs = [
     </div>
   </section>
 
-  <section class="px-6 pb-[72px]">
+  <section class="px-6 pb-12 sm:pb-[72px]">
     <div class="mx-auto grid max-w-6xl gap-10">
       <div class="flex flex-wrap justify-center gap-2" role="toolbar" aria-label="Filter projects">
         {tabs.map((tab, i) => (
@@ -42,7 +42,7 @@ const tabs = [
             type="button"
             data-filter={tab.value}
             aria-pressed={i === 0 ? "true" : "false"}
-            class="inline-flex h-10 items-center gap-2 rounded-full border border-border px-4 text-sm font-medium text-muted-foreground lime-hover hover:text-foreground aria-pressed:border-transparent aria-pressed:shadow-none aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+            class="inline-flex h-10 items-center gap-2 rounded-[16px] border border-border px-4 text-sm font-medium text-muted-foreground lime-hover hover:text-foreground aria-pressed:border-transparent aria-pressed:shadow-none aria-pressed:bg-primary aria-pressed:text-primary-foreground"
           >
             {tab.label}<span class="text-xs opacity-60">{tab.count}</span>
           </button>
@@ -50,7 +50,7 @@ const tabs = [
       </div>
 
       {projects.length === 0 && (
-        <div class="rounded-[24px] border border-dashed border-border px-6 py-20 text-center">
+        <div class="rounded-[12px] border border-dashed border-border px-6 py-20 text-center">
           <p class="font-heading text-xl font-semibold">New work is on the way.</p>
           <p class="mt-2 text-muted-foreground">Projects are being prepared. Check back soon, or get in touch to see recent work.</p>
         </div>
@@ -58,7 +58,7 @@ const tabs = [
       <div class="work-grid grid auto-rows-fr gap-8" id="work-grid">
         {projects.map((p, i) => <div data-item data-category={p.category} {...rowMark(i)}><ProjectCard project={p} /></div>)}
       </div>
-      <p id="work-empty" class="hidden rounded-[24px] border border-dashed border-border p-12 text-center text-muted-foreground">
+      <p id="work-empty" class="hidden rounded-[12px] border border-dashed border-border p-12 text-center text-muted-foreground">
         New projects in this category are coming soon.
       </p>
     </div>

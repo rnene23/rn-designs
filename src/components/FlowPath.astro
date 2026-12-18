@@ -3,8 +3,6 @@
 // line fills down the middle and each step lights up and slides in, alternating sides.
 // Below 768px the line runs down the middle behind full-width cards, and each step's
 // icon sits inside its card's top-right corner.
-// The steps live here (not in data/site.ts approach), because About's timeline still
-// uses the five-step approach list.
 import { CodeXml, Map, PenTool, Rocket, Search, Telescope } from "lucide-react";
 
 const steps = [
@@ -34,20 +32,20 @@ const pad = (i: number) => String(i + 1).padStart(2, "0");
 <style>
   .tl { position: relative; max-width: 900px; margin: 0 auto; padding: 0; list-style: none; }
   .tl__line { position: absolute; left: 50%; top: 75px; bottom: 75px; width: var(--lime-line); translate: -50% 0; background: var(--border); }
-  .tl__fill { position: absolute; left: 0; top: 0; width: 100%; height: var(--p, 0%); background: var(--primary); box-shadow: 0 0 12px var(--primary); }
+  .tl__fill { position: absolute; left: 0; top: 0; width: 100%; height: var(--p, 0%); background: var(--primary); }
   .tl__row { display: grid; grid-template-columns: 1fr 80px 1fr; align-items: center; min-height: 150px; }
   .tl__icon {
     grid-column: 2; grid-row: 1; position: relative; z-index: 1; display: grid; place-items: center; width: 56px; height: 56px; margin: auto;
-    border-radius: 99px; background: var(--background); border: 1px solid var(--border); color: var(--muted-foreground);
+    border-radius: 16px; background: var(--background); border: 1px solid var(--border); color: var(--muted-foreground);
     transition: color .4s, border-color .4s, box-shadow .4s;
   }
   .tl__card:hover { border-color: var(--primary); box-shadow: var(--lime-edge); }
   .tl__card {
-    grid-row: 1; grid-column: 1; border: 1px solid var(--border); border-radius: 20px; background: var(--card); padding: 22px 26px;
+    grid-row: 1; grid-column: 1; border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: 22px 26px;
     opacity: .35; translate: -20px 0; transition: opacity .6s, translate .6s cubic-bezier(.2, .8, .2, 1);
   }
   .tl__row:nth-child(odd) .tl__card { grid-column: 3; translate: 20px 0; } /* nth-child counts the line, so steps 1, 3, 5 sit right */
-  .tl__row.is-on .tl__icon { color: var(--highlight); border-color: var(--primary); box-shadow: var(--lime-edge), 0 0 24px color-mix(in oklab, var(--primary) 40%, transparent); }
+  .tl__row.is-on .tl__icon { color: var(--highlight); border-color: var(--primary); box-shadow: var(--lime-edge); }
   .tl__row.is-on .tl__card { opacity: 1; translate: 0 0; }
   .tl__card small { font: 700 11px Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--highlight); }
   .tl__card h3 { margin: 4px 0 6px; font-size: 21px; font-weight: 600; }

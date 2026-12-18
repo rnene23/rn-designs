@@ -1,6 +1,6 @@
 ---
-// Layered background effect: lime glow, fine grid, concentric rings,
-// scattered pixel tiles and a vignette. `variant="soft"` = glow + grid only.
+// Background effect: thin concentric rings (variant "full"). The flat redesign dropped
+// the lime glow, grid, pixel tiles and vignette, so `variant="soft"` draws nothing.
 // `fade` (default on) softens the top and bottom edges so the effect never
 // ends in a hard line; turn it off inside framed cards. "top" or "bottom"
 // fades that edge only, for a glow set on the other edge (y="100%" or "0%").
@@ -10,15 +10,8 @@
 interface Props { variant?: "full" | "soft"; x?: string; y?: string; fade?: boolean | "top" | "bottom"; rings?: boolean | "phone" }
 const { variant = "full", x = "70%", y = "45%", fade = true, rings = true } = Astro.props;
 const full = variant === "full";
-// Pixel tiles snap to the 56px grid, mostly near the corners.
-const tiles = [
-  { top: 56, right: 112 }, { top: 112, right: 56 }, { top: 0, right: 224 },
-  { top: 168, right: 0 }, { bottom: 112, left: 56 }, { bottom: 56, left: 168 },
-];
 ---
 <div class:list={["backdrop", fade === true && "backdrop--fade", typeof fade === "string" && `backdrop--fade-${fade}`]} style={`--gx:${x};--gy:${y}`} aria-hidden="true" data-backdrop>
-  <div class="backdrop__glow"></div>
-  <div class="backdrop__grid"></div>
   {full && rings && (
     <svg class:list={["backdrop__rings", rings === "phone" && "backdrop__rings--phone"]} viewBox="0 0 1000 1000" fill="none" data-rings>
       {[120, 210, 300, 390, 480].map((r) => (
@@ -26,11 +19,6 @@ const tiles = [
       ))}
     </svg>
   )}
-  {full && tiles.map((t) => (
-    <span class="backdrop__tile"
-      style={Object.entries(t).map(([k, v]) => `${k}:${v}px`).join(";")}></span>
-  ))}
-  <div class="backdrop__vignette"></div>
 </div>
 
 <script>

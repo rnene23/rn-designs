@@ -14,7 +14,7 @@ const current = links.find((n) => isActive(n.href))?.href ?? "";
 <!-- At the top of a page the bar is compact; after the first scroll, or on hover, it opens to
      the full column. It's frosted glass, and drops in on the first page of a visit. -->
 <header class="site-header fixed inset-x-0 top-4 z-40 px-4">
-  <div class="site-header__bar mx-auto flex items-center gap-4 rounded-full border border-border py-2 pr-3 pl-5">
+  <div class="site-header__bar mx-auto flex items-center gap-4 rounded-[24px] border border-border py-2 pr-2 pl-5">
     <a href="/" aria-label="RN Creative home" class="shrink-0">
       <Logo class="h-6 sm:h-7" />
     </a>
@@ -24,7 +24,7 @@ const current = links.find((n) => isActive(n.href))?.href ?? "";
         <a
           href={l.href}
           aria-current={isActive(l.href) ? "page" : undefined}
-          class="rounded-full px-3 py-2 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground lg:px-4 aria-[current=page]:bg-muted aria-[current=page]:text-foreground"
+          class="rounded-[16px] px-3 py-2 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground lg:px-4 aria-[current=page]:bg-muted aria-[current=page]:text-foreground"
         >
           {l.label}
         </a>
@@ -57,12 +57,13 @@ const current = links.find((n) => isActive(n.href))?.href ?? "";
     -webkit-backdrop-filter: blur(12px) saturate(1.3);
     backdrop-filter: blur(12px) saturate(1.3);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 8px 40px -12px rgb(0 0 0 / 0.5);
-    transition: max-width .6s cubic-bezier(.2, .8, .2, 1), height .4s, background-color .4s;
+    transition: max-width .6s cubic-bezier(.2, .8, .2, 1), height .4s, padding .4s, background-color .4s;
   }
   .site-header__bar:hover,
   .site-header__bar:focus-within,
   .site-header.is-scrolled .site-header__bar {
     max-width: 72rem; height: 64px; /* the 1152px content column */
+    padding-right: 11px; /* the button sits as far from the right edge as from the top */
   }
   .site-header.is-scrolled .site-header__bar { background: color-mix(in oklab, var(--background) 38%, transparent); }
 

@@ -54,30 +54,21 @@ export const services = [
   },
 ];
 
-// `from` and `to` are the steps each service covers (1 = Discover, 5 = Deliver).
-export const approach = {
-  steps: [
-    { title: "Discover", body: "Learn about your users and your goals." },
-    { title: "Plan", body: "Map out the content and user flows." },
-    { title: "Design", body: "Go from wireframes to finished screens." },
-    { title: "Develop", body: "Build it as a responsive website." },
-    { title: "Deliver", body: "Launch it, or hand it over ready to use." },
-  ],
-  services: [
-    { icon: "layout", title: "UX/UI Design", body: "User research, Wireframes & prototypes, Design systems", from: 1, to: 3, row: 1 },
-    { icon: "palette", title: "Brand & Graphic Design", body: "Logo & identity, Brand guidelines, Marketing visuals", from: 2, to: 3, row: 2 },
-    { icon: "code", title: "Front-end Development", body: "Responsive builds, Performance & SEO basics, Hand-off ready code", from: 4, to: 5, row: 1 },
-  ],
-} as const;
+// About "Roles": what I do, with the tools I use for each.
+export const roles = [
+  { icon: "layout", title: "UX/UI Design", body: "User research, Wireframes & prototypes, Design systems", tools: ["Figma", "FigJam", "Photoshop"] },
+  { icon: "palette", title: "Brand & Graphic Design", body: "Logo & identity, Brand guidelines, Marketing visuals", tools: ["Illustrator", "Photoshop"] },
+  { icon: "code", title: "Front-end Development", body: "Responsive builds, Performance & SEO basics, Hand-off ready code", tools: ["HTML", "CSS", "Tailwind CSS", "Git"] },
+] as const;
 
 export const tools = {
   design: {
     description: "Product UI, visual design, and brand systems.",
-    items: ["Figma", "FigJam", "Photoshop", "Illustrator", "After Effects"],
+    items: ["Figma", "FigJam", "Photoshop", "Illustrator"],
   },
   code: {
     description: "Build, style, and ship responsive web experiences.",
-    items: ["HTML", "CSS", "Tailwind CSS", "Astro", "Git"],
+    items: ["HTML", "CSS", "Tailwind CSS", "Git"],
   },
 };
 
