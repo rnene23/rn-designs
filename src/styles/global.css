@@ -267,6 +267,11 @@
 .site-header__bar { view-transition-name: site-header; }
 ::view-transition-group(site-header) { animation-duration: .45s; }
 
+/* Phones: page buttons span the full width (icon-only buttons keep their size). */
+@media (max-width: 767px) {
+  main [data-slot="button"]:not([data-size^="icon"]) { width: 100%; }
+}
+
 /* Interactive elements ease between states instead of snapping. Tailwind
    transition-* utilities (utilities layer) still win where set. */
 @layer base {

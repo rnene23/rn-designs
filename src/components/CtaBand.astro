@@ -11,7 +11,7 @@ const { photo } = Astro.props;
 ---
 <section class:list={["px-4 pt-8 pb-12 sm:pt-[72px] sm:pb-[120px]", photo && "lg:pt-[150px]"]}>
   <div class="relative mx-auto max-w-6xl" data-reveal>
-  <div class:list={["cta relative isolate overflow-hidden rounded-[28px] border border-border bg-card px-6 py-20 sm:px-12", photo ? "cta--photo" : "text-center"]} data-cta-spot>
+  <div class:list={["cta relative isolate overflow-hidden rounded-[28px] border border-border bg-card px-6 py-8 sm:px-12 sm:py-20", photo ? "cta--photo" : "text-center"]} data-cta-spot>
     <span class="cta__edge" aria-hidden="true"></span>
     <div class:list={["relative z-10 grid max-w-2xl gap-6", photo ? "justify-items-start" : "mx-auto justify-items-center"]}>
       <span class="inline-flex items-center gap-2.5 rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground">

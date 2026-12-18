@@ -1,7 +1,8 @@
 ---
 // Home "From idea to live website": a vertical timeline. As the page scrolls, a lime
 // line fills down the middle and each step lights up and slides in, alternating sides.
-// Below 768px the line runs down the left with every card on the right.
+// Below 768px the line runs down the middle behind full-width cards, and each step's
+// icon sits inside its card's top-right corner.
 // The steps live here (not in data/site.ts approach), because About's timeline still
 // uses the five-step approach list.
 import { CodeXml, Map, PenTool, Rocket, Search, Telescope } from "lucide-react";
@@ -51,14 +52,25 @@ const pad = (i: number) => String(i + 1).padStart(2, "0");
   .tl__card h3 { margin: 4px 0 6px; font-size: 21px; font-weight: 600; }
   .tl__card p { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--muted-foreground); }
   @media (max-width: 767px) {
-    .tl__line { left: 28px; top: 40px; bottom: 40px; }
-    .tl__row { grid-template-columns: 56px 1fr; column-gap: 16px; min-height: 0; padding: 12px 0; }
-    .tl__icon { grid-column: 1; margin: 0; }
-    .tl__card, .tl__row:nth-child(odd) .tl__card { grid-column: 2; translate: 12px 0; }
+    .tl__line { top: 24px; bottom: 24px; }
+    /* cards fade and grow in place (no slide), so the gap between them stays an even 16px */
+    .tl__row { grid-template-columns: 1fr; align-items: start; min-height: 0; padding: 8px 0; }
+    .tl__card, .tl__row:nth-child(odd) .tl__card {
+      position: relative; z-index: 1; grid-column: 1; translate: 0 0; scale: .96; padding: 20px 22px;
+      transition: opacity .6s, scale .6s cubic-bezier(.2, .8, .2, 1);
+    }
+    .tl__row.is-on .tl__card { scale: 1; }
+    .tl__card small, .tl__card h3 { padding-right: 56px; }
+    .tl__icon {
+      grid-column: 1; z-index: 2; justify-self: end; width: 44px; height: 44px; margin: 18px 18px 0 0;
+      translate: -9px 9px; opacity: .35; transition: color .4s, border-color .4s, box-shadow .4s, opacity .6s, translate .6s cubic-bezier(.2, .8, .2, 1);
+    }
+    .tl__icon :global(svg) { width: 20px; height: 20px; }
+    .tl__row.is-on .tl__icon { translate: 0 0; opacity: 1; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .tl__card { transition: none; opacity: 1; translate: 0 0 !important; }
-    .tl__icon { transition: none; }
+    .tl__card { transition: none; opacity: 1; translate: 0 0 !important; scale: 1 !important; }
+    .tl__icon { transition: none; opacity: 1; translate: 0 0 !important; }
   }
 </style>
 

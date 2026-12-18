@@ -112,7 +112,7 @@ const handles = [
     setupStack(stage);
   });
 
-  // Every screen size: the section pins while you scroll and the stages drop from a tilted,
+  // Tablet and desktop: the section pins while you scroll and the stages drop from a tilted,
   // spread-out stack into the flat compare view. The wireframe and final layers are
   // cut at the handle positions (--a, --b), scaled by how flat it is, so a handle
   // you moved keeps its place. Once flat, every inline style is cleared. Scrolling on, once
@@ -160,7 +160,7 @@ const handles = [
       frame.style.borderColor = `color-mix(in oklab, var(--border) ${100 * p}%, transparent)`;
     };
     const setup = () => {
-      on = !still.matches;
+      on = !still.matches && innerWidth >= 768; // phones show the flat compare view right away
       sec.classList.toggle("demo--3d", on);
       toFlat();
       if (!on) { sec.style.minHeight = ""; frame.style.top = ""; return; }
@@ -169,8 +169,7 @@ const handles = [
       RUN = Math.round(900 * Math.max(k, 0.35));
       // long enough that the pin lasts the whole run (it lands flat 40px in) on every screen
       sec.style.minHeight = `${h + RUN + 48 + parseFloat(getComputedStyle(sec).paddingBottom)}px`;
-      // centred while pinned; on phones it sits just under the header instead of mid-screen
-      frame.style.top = `${innerWidth < 768 ? 96 : Math.max(80, (innerHeight - h) / 2 + 30)}px`;
+      frame.style.top = `${Math.max(80, (innerHeight - h) / 2 + 30)}px`;
       tick();
     };
     setup();
