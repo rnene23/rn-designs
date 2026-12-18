@@ -267,6 +267,13 @@
 .site-header__bar { view-transition-name: site-header; }
 ::view-transition-group(site-header) { animation-duration: .45s; }
 
+/* Lime lines and borders are 1.5px everywhere. Borders stay 1px (browsers round a
+   1.5px border down to 1px on standard screens) and a 0.5px lime ring adds the rest,
+   so every lime edge looks the same on any screen and nothing shifts on hover. */
+:root { --lime-line: 1.5px; --lime-edge: 0 0 0 0.5px var(--primary); }
+.lime-hover { transition: border-color 0.3s, box-shadow 0.3s; }
+.lime-hover:hover, .lime-hover:focus-visible { border-color: var(--primary); box-shadow: var(--lime-edge); }
+
 /* Phones: page buttons span the full width (icon-only buttons keep their size). */
 @media (max-width: 767px) {
   main [data-slot="button"]:not([data-size^="icon"]) { width: 100%; }

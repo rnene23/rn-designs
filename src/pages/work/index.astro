@@ -42,7 +42,7 @@ const tabs = [
             type="button"
             data-filter={tab.value}
             aria-pressed={i === 0 ? "true" : "false"}
-            class="inline-flex h-10 items-center gap-2 rounded-full border border-border px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-transparent aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+            class="inline-flex h-10 items-center gap-2 rounded-full border border-border px-4 text-sm font-medium text-muted-foreground lime-hover hover:text-foreground aria-pressed:border-transparent aria-pressed:shadow-none aria-pressed:bg-primary aria-pressed:text-primary-foreground"
           >
             {tab.label}<span class="text-xs opacity-60">{tab.count}</span>
           </button>

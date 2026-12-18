@@ -74,7 +74,7 @@ const gmailCompose = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIC
                   <span class="text-xs text-muted-foreground">Find me on</span>
                   <div class="flex flex-wrap gap-2">
                     {site.socials.map((s) => (
-                      <a href={s.href} target={s.href.startsWith("http") ? "_blank" : undefined} rel="noopener" class="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1.5 text-sm hover:border-brand-400/50 hover:text-highlight">
+                      <a href={s.href} target={s.href.startsWith("http") ? "_blank" : undefined} rel="noopener" class="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1.5 text-sm lime-hover hover:text-highlight">
                         {s.label}<ArrowUpRight className="size-3.5" />
                       </a>
                     ))}

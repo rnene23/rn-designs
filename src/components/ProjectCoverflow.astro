@@ -77,9 +77,10 @@ const pad = (i: number) => String(i + 1).padStart(2, "0");
   .cf__face p { display: flex; justify-content: space-between; padding: 0 4px; font-size: 12px; font-weight: 600; color: var(--muted-foreground); }
   .cf__face p b { color: var(--highlight); }
   .cf__face h3 { padding: 0 4px; font-family: var(--font-heading); font-size: 18px; font-weight: 700; line-height: 1.15; }
+  .cf__card:hover .cf__face { border-color: var(--primary); box-shadow: var(--lime-edge); }
   .cf__card.is-front .cf__face {
     border-color: var(--primary);
-    box-shadow: 0 0 0 1px var(--primary), 0 30px 80px -20px color-mix(in oklab, var(--primary) 45%, transparent);
+    box-shadow: var(--lime-edge), 0 30px 80px -20px color-mix(in oklab, var(--primary) 45%, transparent);
   }
 </style>
 

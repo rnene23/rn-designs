@@ -84,7 +84,7 @@ const many = images.length > 1;
     border: 1px solid var(--border); color: var(--foreground);
     transition: background 0.2s, color 0.2s, border-color 0.2s;
   }
-  .gallery__arrow:hover { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+  .gallery__arrow:hover { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); box-shadow: var(--lime-edge); }
   .gallery__dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 60vw; }
   .gallery__dots button { width: 8px; height: 8px; padding: 0; border-radius: 9999px; background: var(--border); transition: width 0.3s, background 0.3s; }
   .gallery__dots button[aria-current="true"] { width: 28px; background: var(--primary); }
@@ -132,7 +132,7 @@ const many = images.length > 1;
     color: #fff; background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.22);
     backdrop-filter: blur(6px); transition: background 0.2s, color 0.2s, border-color 0.2s;
   }
-  .lightbox__btn:hover { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+  .lightbox__btn:hover { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); box-shadow: var(--lime-edge); }
   .lightbox__close { top: 20px; right: 24px; width: 44px; height: 44px; }
   .lightbox__nav { top: 50%; translate: 0 -50%; }
   .lightbox__prev { left: 24px; }

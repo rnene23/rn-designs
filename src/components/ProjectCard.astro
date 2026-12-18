@@ -7,7 +7,7 @@ const { project } = Astro.props;
 ---
 <a
   href={`/work/${project.slug}`}
-  class="group grid h-full grid-rows-[auto_1fr] gap-5 rounded-[24px] border border-border bg-card p-6 transition-colors hover:border-brand-400/40"
+  class="group grid h-full grid-rows-[auto_1fr] gap-5 rounded-[24px] border border-border bg-card p-6 lime-hover"
   data-category={project.category}
 >
   <ProjectVisual project={project} class="aspect-[4/3] rounded-[14px] transition-transform duration-500 group-hover:scale-[0.985]" />
