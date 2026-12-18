@@ -13,10 +13,10 @@ const profile = await getProfile(Astro.locals);
 const { experience } = profile;
 cachePublic(Astro.response.headers);
 const roleIcons = { layout: LayoutDashboard, palette: Palette, code: CodeXml };
-const chip = "rounded-[8px] border border-border bg-background/50 px-3 py-1.5 text-sm";
+const chip = "rounded-[var(--radius-control-min)] border border-border bg-background/50 px-3 py-1.5 text-sm";
 ---
 <Layout title="About" description={`About ${profile.owner}, UX/UI designer and front-end developer.`}>
-  <section class="relative isolate overflow-hidden px-6 pt-32 pb-8 sm:pt-[160px] sm:pb-[72px]">
+  <section class="page-intro page-intro--separated relative isolate overflow-hidden px-6">
     <Backdrop x="50%" y="50%" />
     <div class="relative z-10 mx-auto grid max-w-3xl justify-items-center gap-6 text-center">
       <Eyebrow>About me</Eyebrow>
@@ -32,7 +32,7 @@ const chip = "rounded-[8px] border border-border bg-background/50 px-3 py-1.5 te
   </section>
 
   <!-- Roles, experience, skills & tools (bento) -->
-  <section class="px-6 py-8 sm:py-[72px]">
+  <section class="px-6 pb-8 sm:pb-[72px]">
     <div class="mx-auto grid max-w-6xl gap-5 lg:grid-cols-12">
       {roles.map(({ icon, title, body, tools: used }) => {
         const Icon = roleIcons[icon];

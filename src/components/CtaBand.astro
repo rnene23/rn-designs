@@ -14,7 +14,7 @@ const { photo } = Astro.props;
   <div class:list={["cta relative isolate overflow-hidden rounded-[12px] border border-border bg-card px-6 py-8 sm:px-12 sm:py-20", photo ? "cta--photo" : "text-center"]}>
     <span class="cta__edge" aria-hidden="true"></span>
     <div class:list={["relative z-10 grid max-w-2xl gap-6", photo ? "justify-items-start" : "mx-auto justify-items-center"]}>
-      <span class="inline-flex items-center gap-2.5 rounded-[8px] border border-border px-3 py-1 text-xs font-medium text-muted-foreground">
+      <span class="inline-flex items-center gap-2.5 rounded-[var(--radius-control-min)] border border-border px-3 py-1 text-xs font-medium text-muted-foreground">
         <span class="cta__dot" aria-hidden="true"></span>Available for new projects
       </span>
       <h2 class="text-4xl leading-[1.05] font-semibold sm:text-[58px]">

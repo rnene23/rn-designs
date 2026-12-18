@@ -1,67 +1,64 @@
 ---
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Layout from "@/layouts/main.astro";
 import Backdrop from "@/components/Backdrop.astro";
+import Eyebrow from "@/components/Eyebrow.astro";
 import ProjectCard from "@/components/ProjectCard.astro";
 import ProjectCoverflow from "@/components/ProjectCoverflow.astro";
 import HeroOrbit from "@/components/HeroOrbit.astro";
 import ProcessDemo from "@/components/ProcessDemo.astro";
 import FlowPath from "@/components/FlowPath.astro";
 import CtaBand from "@/components/CtaBand.astro";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { getProfile } from "@/lib/profile";
 import { cachePublic, getProjects } from "@/lib/content";
 
 const projects = await getProjects(Astro.locals.supabase);
 const site = await getProfile(Astro.locals);
-// Projects arrive in the admin's drag order. Starred (featured) projects are
-// shown if there are any; otherwise the top of the list.
-const starred = projects.filter((p) => p.featured);
-const featuredProjects = (starred.length > 0 ? starred : projects).slice(0, 6);
+// Show every published project in the admin's drag order.
 // Four or more projects show as a 3D coverflow; three or fewer look better as plain cards.
-const showRow = featuredProjects.length > 3;
+const showRow = projects.length > 3;
 cachePublic(Astro.response.headers);
 ---
 <Layout>
   <!-- Hero: centred, with rings of labels circling behind the heading -->
-  <section class="relative isolate overflow-hidden px-6 pt-28 pb-6 sm:pb-[72px] [--hero-x:50%] [--hero-y:250px] sm:grid sm:min-h-[720px] sm:items-center sm:pt-[150px] sm:[--hero-y:50%]">
+  <section class="page-intro relative isolate overflow-hidden px-6 [--hero-x:50%] [--hero-y:250px] sm:grid sm:min-h-[610px] sm:items-start sm:[--hero-y:50%]">
     <Backdrop x="var(--hero-x)" y="var(--hero-y)" rings="phone" />
     <HeroOrbit />
     <div class="relative z-10 mx-auto grid max-w-[820px] justify-items-center gap-7 text-center">
+      <Eyebrow>UX/UI · Product design · Front-end</Eyebrow>
       <h1 class="text-[clamp(2.6rem,6vw,4.6rem)] leading-[1.02] font-bold">
         Designing <span class="text-highlight">digital experiences</span> that work.
       </h1>
       <p class="max-w-[640px] text-lg text-muted-foreground">
-        I'm {site.owner}, a UX/UI Designer passionate about creating user-centered digital experiences.
-        I'm currently exploring front-end development through vibe coding, expanding my capabilities to deliver
-        digital products from design to development.
+        I’m {site.owner}, a UX/UI designer creating thoughtful digital products and growing my front-end skills to bring those designs to life.
       </p>
-      <div class="flex flex-wrap justify-center gap-3">
-        <Button size="pill-lg" data-open="project">Start a project <ArrowRight /></Button>
-        <Button size="pill-lg" variant="outline" data-open="resume">Request my resume</Button>
+      <div class="flex w-full flex-wrap justify-center gap-3 sm:w-auto">
+        <a href="/work" data-slot="button" data-size="pill-lg" class={buttonVariants({ size: "pill-lg" })}>Explore my work <ArrowUpRight /></a>
+        <Button size="pill-lg" variant="outline" data-open="project">Start a project <ArrowRight /></Button>
       </div>
     </div>
   </section>
 
-  <!-- One project from discovery to wireframe to final design -->
-  <ProcessDemo />
-
-  <!-- Selected projects -->
-  {featuredProjects.length > 0 && <section class="px-6 py-8 sm:py-[72px]" id="work">
+  <!-- All published projects -->
+  {projects.length > 0 && <section class="px-6 pb-8 sm:pb-[72px]" id="work" aria-label="Design projects">
     <div class="mx-auto grid max-w-6xl gap-6 sm:gap-12">
-      <div class="mx-auto grid max-w-2xl justify-items-center gap-4 text-center" data-reveal>
-        <h2 class="text-4xl leading-[1.05] font-semibold sm:text-[58px]">Design <span class="text-highlight">projects</span></h2>
-        <p class="text-lg text-muted-foreground">A selection of my UX/UI, web and branding work. Drag the cards, or let them play, to browse each project.</p>
-      </div>
       {showRow ? (
-        <div class="min-w-0" data-reveal><ProjectCoverflow projects={featuredProjects} /></div>
+        <div class="min-w-0" data-reveal><ProjectCoverflow projects={projects} /></div>
       ) : (
         <div class="grid auto-rows-fr gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {featuredProjects.map((p) => <div data-reveal><ProjectCard project={p} /></div>)}
+          {projects.map((p) => <div data-reveal><ProjectCard project={p} /></div>)}
         </div>
       )}
     </div>
   </section>}
+
+  <!-- One project from discovery to wireframe to final design -->
+  <div class="mx-auto mb-6 grid max-w-2xl justify-items-center gap-4 px-6 text-center md:mb-[clamp(92px,10vw,150px)]">
+    <h2 class="text-4xl leading-[1.05] font-semibold sm:text-[58px]">Design <span class="text-highlight">progression</span></h2>
+    <p class="text-lg text-muted-foreground">See how discovery and wireframes evolve into a finished digital product.</p>
+  </div>
+  <ProcessDemo />
 
   <!-- How I work -->
   <section class="relative isolate overflow-hidden px-6 py-8 sm:py-[72px]">

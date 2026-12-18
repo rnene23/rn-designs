@@ -13,7 +13,7 @@ const { projects } = Astro.props;
 const pad = (i: number) => String(i + 1).padStart(2, "0");
 ---
 <div class="cf" data-coverflow>
-  <div class="cf__stage" data-stage tabindex="0" role="region" aria-roledescription="carousel" aria-label="Featured projects">
+  <div class="cf__stage" data-stage tabindex="0" role="region" aria-roledescription="carousel" aria-label="All projects">
     <span class="cf__floor" aria-hidden="true"></span>
     {[...projects, ...projects].map((p, j) => {
       const i = j % projects.length, dup = j >= projects.length;

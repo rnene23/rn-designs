@@ -7,13 +7,41 @@
 
 @layer components {
     .eyebrow {
-        @apply inline-flex w-fit max-w-full items-center gap-[0.55rem] rounded-[8px] border border-border bg-card px-[0.8rem] py-[0.4rem] text-xs leading-normal font-semibold tracking-[0.13em] text-foreground uppercase;
+        @apply inline-flex w-fit max-w-full items-center gap-[0.55rem] p-0 text-xs leading-normal font-semibold tracking-[0.13em] text-foreground uppercase;
     }
 
     .eyebrow::before {
         @apply size-[0.35rem] shrink-0 rounded-full bg-primary;
         content: "";
     }
+}
+
+/* Keep the field shape consistent in every form, including compact controls. */
+[data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"] {
+    border-radius: var(--radius-field);
+}
+
+/* Match the home hero's space above its eyebrow and below its content. */
+:root {
+    --page-intro-start: 112px;
+    --page-intro-gap: 38px;
+}
+@media (min-width: 640px) {
+    :root {
+        --page-intro-start: clamp(189px, calc(40px + 23.3vw), 218px);
+        --page-intro-gap: calc(var(--page-intro-start) - 74px);
+    }
+}
+@media (min-width: 768px) {
+    :root {
+        --page-intro-start: clamp(201px, calc(276px - 6.12vw), 229px);
+    }
+}
+.page-intro {
+    padding-top: var(--page-intro-start);
+}
+.page-intro--separated {
+    padding-bottom: var(--page-intro-gap);
 }
 
 /* Google Sans Flex, served from our own files under a neutral name. Some browsers
@@ -130,6 +158,9 @@
     --chart-4: #5c7206;
     --chart-5: #3e4c0f;
     --radius: 1rem;
+    --radius-control-min: 10px;
+    --radius-field: 12px;
+    --background-ring-opacity: 0.5;
     --sidebar: #f5f6f2;
     --sidebar-foreground: #0c0e0b;
     --sidebar-primary: #caf402;
@@ -240,6 +271,7 @@
 .backdrop__rings {
   position: absolute; left: var(--gx, 70%); top: var(--gy, 45%);
   width: 90rem; height: 90rem; translate: -50% -50%; color: var(--ring-line);
+  opacity: var(--background-ring-opacity);
   transition: transform 1.2s cubic-bezier(.2,.7,.2,1);
 }
 .backdrop__rings--phone { width: 60rem; height: 60rem; }
@@ -282,6 +314,10 @@
 /* Interactive elements ease between states instead of snapping. Tailwind
    transition-* utilities (utilities layer) still win where set. */
 @layer base {
+  button:not([role="slider"]), [data-slot="button"], [data-slot="badge"] {
+    border-radius: var(--radius-control-min);
+  }
+
   a, button, input, textarea, select, summary, label,
   [role="button"], [role="tab"], [role="option"], [role="menuitem"] {
     transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, translate, scale, transform;
