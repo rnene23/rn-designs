@@ -262,8 +262,9 @@
   animation-duration: .45s;
   animation-timing-function: cubic-bezier(.4, 0, .2, 1);
 }
-/* Keep the floating nav steady while the page underneath dissolves. */
-.site-header { view-transition-name: site-header; }
+/* Keep the floating nav steady while the page underneath dissolves. The name sits on the
+   bar, not the header: a named element can't blur what's behind its children. */
+.site-header__bar { view-transition-name: site-header; }
 ::view-transition-group(site-header) { animation-duration: .45s; }
 
 /* Interactive elements ease between states instead of snapping. Tailwind

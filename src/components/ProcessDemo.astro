@@ -115,7 +115,9 @@ const handles = [
   // Desktop: the section pins while you scroll and the stages drop from a tilted,
   // spread-out stack into the flat compare view. The wireframe and final layers are
   // cut at the handle positions (--a, --b), scaled by how flat it is, so a handle
-  // you moved keeps its place. Once flat, every inline style is cleared.
+  // you moved keeps its place. Once flat, every inline style is cleared. Scrolling on, once
+  // 40% of the demo has left the screen it tilts back into the stack (no lift this time,
+  // so it stays in view), fully stacked when 15% is left.
   function setupStack(stage: HTMLElement) {
     const sec = stage.closest<HTMLElement>(".demo")!, frame = stage.closest<HTMLElement>(".demo__frame")!;
     const layers = [...stage.querySelectorAll<HTMLElement>("[data-layer]")];
@@ -134,13 +136,21 @@ const handles = [
     const tick = () => {
       if (!on) return;
       const top = parseFloat(frame.style.top);
-      const p = ease(clamp((top - sec.getBoundingClientRect().top - 40) / RUN)), q = 1 - p;
-      if (q < 0.001) { if (!flat) toFlat(); return; }
+      const r = frame.getBoundingClientRect();
+      const leaving = r.top < top - 1;
+      // a tiny leftover tilt makes the layers cut through each other, so near-flat snaps flat
+      const q = leaving
+        ? ease(clamp((0.6 - clamp(r.bottom / r.height)) / 0.45))
+        : 1 - ease(clamp((top - sec.getBoundingClientRect().top - 40) / RUN));
+      const p = 1 - q;
+      if (q < 0.01) { if (!flat) toFlat(); return; }
       flat = false;
       sec.classList.add("demo--lifted");
       sec.classList.toggle("demo--apart", q > 0.2);
-      // lifted 195px while stacked, so it starts close under the hero, easing back as it lands
-      stage.style.transform = `translateY(${q * -195}px) rotateX(${q * 62}deg) scale(${1 - 0.38 * q}) translateY(${q * -30}px)`;
+      // on the way in it's lifted 195px, so it starts close under the hero, easing back as it lands
+      stage.style.transform = leaving
+        ? `translateY(${q * 60}px) rotateX(${q * 62}deg) scale(${1 - 0.38 * q})`
+        : `translateY(${q * -195}px) rotateX(${q * 62}deg) scale(${1 - 0.38 * q}) translateY(${q * -30}px)`;
       layers.forEach((l, i) => {
         l.style.transform = `translateZ(${q * (i - 1) * 140}px)`;
         l.style.clipPath = i === 0 ? "inset(0 round 14px)" : `inset(0 0 0 calc(var(--${i === 1 ? "a" : "b"}) * ${p}%) round 14px)`;

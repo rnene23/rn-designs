@@ -1,6 +1,9 @@
 ---
-// Home "Design projects": a 3D coverflow. The front project sits large in the
-// middle and the rest angle away on both sides, looping endlessly. It moves on
+// Home "Design projects". From 1024px wide: a 3D helix. The projects wind up a turning
+// spiral (each set shown twice so the spiral looks full); the previous card sits up on
+// the left, the next one down on the right, and scrolling the page turns it.
+// Narrower: a 3D coverflow. The front project sits large in the
+// middle and the rest angle away on both sides. Both loop endlessly. It moves on
 // every 3 seconds (pausing on hover), and can be dragged and flicked (the cards
 // follow, then glide and settle) or stepped with the arrow keys. Clicking a side
 // card brings it to the front; clicking the front card opens the project.
@@ -13,12 +16,17 @@ const pad = (i: number) => String(i + 1).padStart(2, "0");
 <div class="cf" data-coverflow>
   <div class="cf__stage" data-stage tabindex="0" role="region" aria-roledescription="carousel" aria-label="Featured projects">
     <span class="cf__floor" aria-hidden="true"></span>
-    {projects.map((p, i) => (
+    {[...projects, ...projects].map((p, j) => {
+      const i = j % projects.length, dup = j >= projects.length;
+      return (
       <a
         href={`/work/${p.slug}`}
-        class="cf__card"
+        class:list={["cf__card", dup && "cf__card--dup"]}
         draggable="false"
         data-card
+        data-dup={dup ? "" : undefined}
+        aria-hidden={dup ? "true" : undefined}
+        tabindex={dup ? -1 : undefined}
       >
         <div class="cf__face">
           <ProjectVisual project={p} class="aspect-[4/3] rounded-[14px] pointer-events-none" />
@@ -26,7 +34,8 @@ const pad = (i: number) => String(i + 1).padStart(2, "0");
           <h3>{p.title}</h3>
         </div>
       </a>
-    ))}
+      );
+    })}
   </div>
 </div>
 
@@ -39,9 +48,14 @@ const pad = (i: number) => String(i + 1).padStart(2, "0");
     -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 97%);
     mask-image: linear-gradient(to bottom, #000 72%, transparent 97%);
   }
-  /* on desktop the cards sit closer to the heading above */
-  .cf--big .cf__stage { margin-top: -60px; }
   .cf__stage.is-dragging { cursor: grabbing; }
+  /* helix: taller, with the top fading too as the spiral climbs out of view */
+  .cf--helix .cf__stage {
+    margin-top: -30px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 10%, #000 80%, transparent 98%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 10%, #000 80%, transparent 98%);
+  }
+  .cf:not(.cf--helix) .cf__card--dup { display: none; }
   .cf__stage:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
   /* faint perspective floor under the cards */
   .cf__floor {
@@ -65,9 +79,6 @@ const pad = (i: number) => String(i + 1).padStart(2, "0");
   .cf__face p { display: flex; justify-content: space-between; padding: 0 4px; font-size: 12px; font-weight: 600; color: var(--muted-foreground); }
   .cf__face p b { color: var(--highlight); }
   .cf__face h3 { padding: 0 4px; font-family: var(--font-heading); font-size: 18px; font-weight: 700; line-height: 1.15; }
-  .cf--big .cf__face { gap: 13px; padding: 13px 13px 18px; border-radius: 28px; }
-  .cf--big .cf__face p { font-size: 15px; }
-  .cf--big .cf__face h3 { font-size: 23px; }
   .cf__card.is-front .cf__face {
     border-color: var(--primary);
     box-shadow: 0 0 0 1px var(--primary), 0 30px 80px -20px color-mix(in oklab, var(--primary) 45%, transparent);
@@ -77,35 +88,65 @@ const pad = (i: number) => String(i + 1).padStart(2, "0");
 <script>
   document.querySelectorAll<HTMLElement>("[data-coverflow]").forEach((root) => {
     const stage = root.querySelector<HTMLElement>("[data-stage]")!;
-    const cards = [...root.querySelectorAll<HTMLElement>("[data-card]")];
-    const n = cards.length;
+    const all = [...root.querySelectorAll<HTMLElement>("[data-card]")];
+    let cards = all, n = all.length, helix = false;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const AUTO = 3000;
 
     // Card size and spacing shrink on narrow screens so neighbours still show.
-    // From 1024px wide everything is 30% larger (Z).
     let k = 1, Z = 1;
+    // Helix (desktop): card width, spiral radius, angle between cards and the climb per card.
+    const HW = 340, PER = 7, STEP = 360 / PER, RISE = 72, HR = ((HW + 130) * PER) / (2 * Math.PI);
     const fit = () => {
+      const wasHelix = helix;
+      helix = innerWidth >= 1024;
+      cards = helix ? all : all.filter((c) => !c.hasAttribute("data-dup"));
+      n = cards.length;
+      if (helix !== wasHelix) { all.forEach((c) => (c.style.cssText = "")); pos = target = Math.round(pos) % n; }
       k = Math.min(1, stage.clientWidth / 1000);
-      Z = innerWidth >= 1024 ? 1.3 : 1;
-      const w = Math.max(200, 320 * Math.max(k, 0.66)) * Z;
-      stage.style.height = `${Z > 1 ? 660 : Math.round(Math.max(360, 520 * Math.max(k, 0.7)))}px`;
-      root.classList.toggle("cf--big", Z > 1);
+      const w = helix ? HW : Math.max(200, 320 * Math.max(k, 0.66));
+      stage.style.height = `${helix ? 640 : Math.round(Math.max(360, 520 * Math.max(k, 0.7)))}px`;
+      stage.style.perspective = helix ? "1600px" : "";
+      root.classList.toggle("cf--helix", helix);
       cards.forEach((c) => {
         c.style.width = `${w}px`;
         c.style.marginLeft = `${-w / 2}px`;
         c.style.marginTop = `${-w * 0.55}px`;
       });
     };
+    // pos is measured in cards; it never wraps, the cards loop around it.
+    let pos = 0, target = 0, vel = 0, hovering = false, last = performance.now();
     fit();
     addEventListener("resize", fit);
 
-
-    // pos is measured in projects; it never wraps, the cards loop around it.
-    let pos = 0, target = 0, vel = 0, hovering = false, last = performance.now();
+    // Helix: scrolling the page turns the spiral by up to about 2 cards across the section.
+    const section = root.closest("section") ?? root;
+    const spin = () => {
+      if (!helix || reduce) return 0;
+      const r = section.getBoundingClientRect();
+      return (((innerHeight - r.top) / (innerHeight + r.height)) - 0.5) * (120 / STEP);
+    };
+    let scroll = 0;
+    const wrapCards = (v: number) => ((((v % n) + n * 1.5) % n) - n / 2);
     let drag: { x: number; p: number; lx: number; lt: number; id: number } | null = null, moved = 0;
-    const UNIT = 260; // pixels of drag per project (×Z on desktop)
+    const unit = () => (helix ? 500 : 260); // pixels of drag per card
+    const renderHelix = () => {
+      scroll = spin();
+      let front = 0, best = Infinity;
+      cards.forEach((c, i) => {
+        const o = wrapCards(i - (pos + scroll)), d = o * STEP, a = Math.abs(d);
+        // next cards sit lower on the right, previous ones higher on the left
+        c.style.transform = `translateZ(${-HR}px) rotateX(-6deg) rotateY(${d}deg) translateY(${o * RISE}px) translateZ(${HR}px)`;
+        c.style.zIndex = String(100 - Math.round(a));
+        c.style.filter = `brightness(${Math.max(0.3, 1 - a / 120)})`;
+        c.style.opacity = a > 100 ? "0" : "1";
+        c.style.pointerEvents = a > 100 ? "none" : "";
+        if (a < best) { best = a; front = i; }
+      });
+      cards.forEach((c, j) => c.classList.toggle("is-front", j === front));
+    };
     const render = () => {
+      if (helix) return renderHelix();
       let front = 0, best = Infinity;
       cards.forEach((c, i) => {
         const o = ((((i - pos) % n) + n + n / 2) % n) - n / 2; // -n/2 … n/2, 0 = front
@@ -124,7 +165,7 @@ const pad = (i: number) => String(i + 1).padStart(2, "0");
       const dt = Math.min(50, t - last) / 16.7;
       last = t;
       if (!drag) {
-        if (Math.abs(vel) > 0.002) { pos += vel * dt; vel *= Math.pow(0.92, dt); target = Math.round(pos); }
+        if (Math.abs(vel) > 0.002) { pos += vel * dt; vel *= Math.pow(0.92, dt); target = Math.round(pos + scroll) - scroll; }
         else { vel = 0; pos += (target - pos) * (reduce ? 1 : Math.min(1, 0.09 * dt)); }
       }
       render();
@@ -138,16 +179,15 @@ const pad = (i: number) => String(i + 1).padStart(2, "0");
       if (reduce || n < 2) return;
       timer = window.setInterval(() => {
         if (hovering || drag || document.hidden) return;
-        target = Math.round(target) + 1;
+        target = snap(target) + 1;
       }, AUTO);
     };
-    const step = (d: number) => { vel = 0; target = Math.round(target) + d; restart(); };
+    // targets land where a card faces front, allowing for the helix's scroll turn
+    const snap = (v: number) => Math.round(v + scroll) - scroll;
+    const step = (d: number) => { vel = 0; target = snap(target) + d; restart(); };
     const bringToFront = (i: number) => {
       vel = 0;
-      let d = i - (((Math.round(target) % n) + n) % n);
-      if (d > n / 2) d -= n;
-      if (d < -n / 2) d += n;
-      target = Math.round(target) + d;
+      target = snap(target) + Math.round(wrapCards(i - (target + scroll)));
       restart();
     };
 
@@ -165,8 +205,8 @@ const pad = (i: number) => String(i + 1).padStart(2, "0");
       // the cards follow the pointer; the speed of the last move becomes the flick
       const dx = e.clientX - drag.x, now = performance.now();
       moved = Math.max(moved, Math.abs(dx));
-      pos = drag.p - dx / (UNIT * Z);
-      vel = -((e.clientX - drag.lx) / (UNIT * Z)) / Math.max(1, (now - drag.lt) / 16.7);
+      pos = drag.p - dx / unit();
+      vel = -((e.clientX - drag.lx) / unit()) / Math.max(1, (now - drag.lt) / 16.7);
       drag.lx = e.clientX; drag.lt = now;
       // once it is clearly a drag, keep receiving the pointer even outside the stage
       if (moved > 6 && !stage.hasPointerCapture(e.pointerId)) {
@@ -179,7 +219,7 @@ const pad = (i: number) => String(i + 1).padStart(2, "0");
       if (!drag) return;
       drag = null;
       stage.classList.remove("is-dragging");
-      target = Math.round(pos + vel * 8);
+      target = snap(pos + vel * 8);
       restart();
     };
     stage.addEventListener("pointerup", endDrag);
